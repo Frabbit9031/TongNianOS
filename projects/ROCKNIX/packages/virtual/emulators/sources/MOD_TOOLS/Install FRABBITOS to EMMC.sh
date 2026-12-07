@@ -120,7 +120,9 @@ if [ ! -b "$SRC_DISK" ] || [ ! -b "$DST_DISK" ]; then
     exit 1
 fi
 
-if ! confirm_install_to_emmc; then
+if [ "${FRABBITOS_AUTO_INSTALL:-0}" = "1" ]; then
+    echo "AUTO_INSTALL: skipping confirmation."
+elif ! confirm_install_to_emmc; then
     trap - ERR
     killall -9 mpv 2>/dev/null || true
     exit 0
@@ -217,6 +219,9 @@ MOUNT_RET=$?
 set -e
 
 if [ $MOUNT_RET -eq 0 ]; then
+    # 产线标记只用于 SD 卡触发，eMMC 上必须清除，避免 eMMC 启动再次安装
+    rm -f /tmp/emmc_boot/AUTOINSTALL_TO_EMMC
+
     NEW_BOOT_UUID=$(blkid -s UUID -o value ${DST_DISK}p1 || echo "")
     NEW_DISK_UUID=$(blkid -s UUID -o value ${DST_DISK}p2 || echo "")
 
@@ -246,6 +251,15 @@ echo "Please power off, remove the TF card, and turn on the device to boot from 
 echo "============================================="
 
 show_image "success.png"
+if [ "${FRABBITOS_AUTO_INSTALL:-0}" = "1" ]; then
+    # 产线模式：展示完成画面后自动关机，提示操作员拔卡
+    sync
+    sleep 20
+    killall -9 mpv 2>/dev/null || true
+    sync
+    systemctl poweroff || poweroff -f
+    exit 0
+fi
 # Keep success image on screen indefinitely until user powers off
 sleep 5
 killall -9 mpv 2>/dev/null

@@ -271,8 +271,19 @@ mkimage_rk3326s_dtb_select() {
   fi
 }
 
+# FrabbitOS 产线：在 RK3562 启动分区根放自动安装标记。
+# SD 卡启动时由 /storage/.config/autostart/020-auto-install-emmc 触发克隆到 eMMC。
+mkimage_frabbit_autoinstall_marker() {
+  if [ ! "${DEVICE}" = "RK356X" ] || [ ! "${SUBDEVICE}" = "RK3562" ]; then
+    return 0
+  fi
+  echo "FrabbitOS auto-install-to-eMMC marker (SD -> eMMC)" > "${IMG_TMP}/AUTOINSTALL_TO_EMMC"
+  mcopy -o "${IMG_TMP}/AUTOINSTALL_TO_EMMC" ::
+}
+
 mkimage_rk3326_dtb_select
 mkimage_rk3326s_dtb_select
 mkimage_rk3566_dtb_select
 mkimage_rk356x_dtb_select
+mkimage_frabbit_autoinstall_marker
 mkimage_all
