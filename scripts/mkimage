@@ -124,6 +124,28 @@ sync
 
 # add resize mark
 mkdir "${IMG_TMP}/part2.fs"
+
+# FrabbitOS: 预置 /storage 内容（内置童年任意门前端）。
+STORAGE_PREP="${PROJECT_DIR}/${PROJECT}/storage-prep"
+if [ -d "${STORAGE_PREP}" ]; then
+  echo "image: preloading storage content..."
+  mkdir -p "${IMG_TMP}/part2.fs/.config"
+  if [ -f "${STORAGE_PREP}/r50x-frontend.tar.gz" ]; then
+    tar -xzf "${STORAGE_PREP}/r50x-frontend.tar.gz" -C "${IMG_TMP}/part2.fs/.config/" || show_error
+  elif ls "${STORAGE_PREP}"/r50x-frontend.tar.gz.[0-9][0-9][0-9] >/dev/null 2>&1; then
+    echo "image: assembling split frontend archive..."
+    cat "${STORAGE_PREP}"/r50x-frontend.tar.gz.[0-9][0-9][0-9] | tar -xzf - -C "${IMG_TMP}/part2.fs/.config/" || show_error
+  fi
+  if [ -d "${STORAGE_PREP}/files" ]; then
+    cp -PR "${STORAGE_PREP}/files/." "${IMG_TMP}/part2.fs/" || show_error
+  fi
+  mkdir -p "${IMG_TMP}/part2.fs/.config/r50x-frontend/data"
+  chmod +x "${IMG_TMP}/part2.fs/.config/autostart/r50x-setup.sh" 2>/dev/null || true
+  chmod +x "${IMG_TMP}/part2.fs/.config/r50x-frontend/frontend_boot.py" 2>/dev/null || true
+  find "${IMG_TMP}/part2.fs/.config/r50x-frontend" -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
+  chmod -R a+rX "${IMG_TMP}/part2.fs/.config/r50x-frontend" 2>/dev/null || true
+fi
+
 touch "${IMG_TMP}/part2.fs/.please_resize_me"
 echo "image: populating filesystem on part2..."
 populatefs -U -d "${IMG_TMP}/part2.fs" "${IMG_TMP}/part2.ext4" >"${SAVE_ERROR}" 2>&1 || show_error

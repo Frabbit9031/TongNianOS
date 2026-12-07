@@ -200,7 +200,8 @@
   SYSTEM_PART_START=32768
 
 # Size of storage partition, in MB. Must be >=32
-  STORAGE_SIZE=32
+# FrabbitOS: 预置童年任意门前端（解压后约 201 MB），首启后会扩展到整卡容量。
+  STORAGE_SIZE=512
 
 # Default supported get handlers (archive, git, file etc.)
   GET_HANDLER_SUPPORT="${GET_HANDLER_SUPPORT:-archive git file}"
