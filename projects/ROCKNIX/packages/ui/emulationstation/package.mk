@@ -37,6 +37,8 @@ post_unpack() {
     sed -i 's/ROCKNIX-Emulationstation/FrabbitOS-Emulationstation/g' "$f" 2>/dev/null || true
     sed -i 's/ENABLE ROCKNIX SCREENSHOT/ENABLE FrabbitOS SCREENSHOT/g' "$f" 2>/dev/null || true
     sed -i 's/BATOCERA SPLASH IMAGE/FrabbitOS SPLASH IMAGE/g' "$f" 2>/dev/null || true
+    # 上游 emulationstation-next 来自 AURKNIX，主菜单底部会硬编码显示其品牌。
+    sed -i 's/AURKNIX/FrabbitOS/g; s/Aurknix/FrabbitOS/g; s/aurknix/frabbitos/g' "$f" 2>/dev/null || true
   done
 }
 

@@ -21,6 +21,17 @@ for unit in essway.service emustation.service sway.service; do
   /usr/bin/systemctl stop "$unit" >/dev/null 2>&1 || true
 done
 
+# HDMI 热插拔：原版 handle-hdmi-hotplug 只认 emulationstation，任意门运行时不会动作。
+# 这里用独立的轻量监控，插拔电视后重启前端，让 KMSDRM 重新枚举 HDMI/DSI 输出。
+if [ -f /storage/.config/tym-hdmi-watch.sh ]; then
+  /bin/sh /storage/.config/tym-hdmi-watch.sh >/dev/null 2>&1 &
+fi
+
+# 开机授权服务：生成/刷新机器码。镜像内没有预置 enable 链接时也保证启动一次。
+if [ -f /usr/lib/systemd/system/tym-device-code.service ]; then
+  /usr/bin/systemctl --no-block start tym-device-code.service >/dev/null 2>&1 || true
+fi
+
 # r50x 前端需要游戏卡可写（导入游戏 / cheat 同步等）。
 # ROCKNIX 默认把外置游戏卡超级块挂为 ro（只读 ROM 库），这里改回 rw。
 # 仅当 /storage/roms 已挂载时执行；已是 rw 时 remount 为空操作；失败不影响启动。
