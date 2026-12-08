@@ -303,8 +303,16 @@ elif [ "${BOOTLOADER}" = "u-boot" ]; then
   mcopy "${RELEASE_DIR}/target/SYSTEM.md5" ::/SYSTEM.md5 >"${SAVE_ERROR}" 2>&1 || show_error
 
   # Create resize marker for GAMES partition (10G storage, rest for GAMES)
-  touch "${IMG_TMP}/resize_storage_10G"
-  mcopy "${IMG_TMP}/resize_storage_10G" :: >"${SAVE_ERROR}" 2>&1 || show_error
+  # FrabbitOS RK3562：不使用 10G+GAMES 布局，SD/eMMC 首启统一整盘扩容。
+  if [ "${DEVICE}" != "RK356X" ] || [ "${SUBDEVICE}" != "RK3562" ]; then
+    touch "${IMG_TMP}/resize_storage_10G"
+    mcopy "${IMG_TMP}/resize_storage_10G" :: >"${SAVE_ERROR}" 2>&1 || show_error
+  fi
+  # 仅 RK3562 的预置前端镜像允许带已有 .config 的 STORAGE 首启扩容。
+  if [ "${DEVICE}" = "RK356X" ] && [ "${SUBDEVICE}" = "RK3562" ]; then
+    touch "${IMG_TMP}/allow-populated-resize"
+    mcopy "${IMG_TMP}/allow-populated-resize" :: >"${SAVE_ERROR}" 2>&1 || show_error
+  fi
   touch "${IMG_TMP}/ms_unsupported"
   mcopy "${IMG_TMP}/ms_unsupported" :: >"${SAVE_ERROR}" 2>&1 || show_error
 

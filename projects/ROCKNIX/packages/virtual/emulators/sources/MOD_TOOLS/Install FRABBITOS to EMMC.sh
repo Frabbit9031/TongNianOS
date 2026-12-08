@@ -144,6 +144,14 @@ echo "Partition 1 (FrabbitOS) ends at sector $P1_END on source disk."
 # 加上 1MB (2048个扇区) 作为安全余量
 DD_COUNT=$(( (P1_END * 512 / 1048576) + 1 ))
 
+# 容量预检：eMMC 必须容纳 引导+FAT，并至少留出 1GB STORAGE（前端约 260MB + 工作余量）
+EMMC_SIZE_MB=$(( $(blockdev --getsize64 $DST_DISK) / 1048576 ))
+REQUIRED_MB=$(( DD_COUNT + 1024 ))
+if [ "$EMMC_SIZE_MB" -lt "$REQUIRED_MB" ]; then
+    echo "Error: eMMC too small (${EMMC_SIZE_MB}MB), need at least ${REQUIRED_MB}MB."
+    exit 1
+fi
+
 echo "Step 1: Cloning Bootloader and FrabbitOS partition (${DD_COUNT} MB)..."
 # 克隆 MBR 分区表, U-boot 和 整个 FAT32 启动分区
 dd if=$SRC_DISK of=$DST_DISK bs=1M count=$DD_COUNT
@@ -210,6 +218,45 @@ sleep 2
 # 格式化新的 STORAGE 分区。mkfs.ext4 默认会自动生成全新的、完全不同的 UUID
 echo "Formatting ${DST_DISK}p2 as EXT4..."
 mkfs.ext4 -F -L STORAGE ${DST_DISK}p2
+
+echo "Step 3.5: Deploying frontend and configs to new STORAGE..."
+# 空 STORAGE 没有前端和配置，eMMC 启动会回退 ES。
+# 从当前 SD 的 /storage 选择性复制：保留前端、配置、主题，排除游戏、缓存和旧机器状态。
+mkdir -p /tmp/emmc_storage
+mount ${DST_DISK}p2 /tmp/emmc_storage
+
+rsync -a \
+    --exclude='/roms/' \
+    --exclude='/.cache/' \
+    --exclude='/lost+found/' \
+    --exclude='/savestates/' \
+    --exclude='/screenshots/' \
+    --exclude='/tym-backup/' \
+    --exclude='/update/' \
+    --exclude='/.please_resize_me' \
+    --exclude='*.log' \
+    /storage/ /tmp/emmc_storage/
+
+# 保留 roms 目录结构，但不复制任何游戏文件
+if [ -d /storage/roms ]; then
+    (cd /storage/roms && find . -type d | while read -r d; do
+        mkdir -p "/tmp/emmc_storage/roms/$d"
+    done)
+fi
+
+# 清理旧机器运行状态，避免把测试卡的状态带到新机器
+rm -f /tmp/emmc_storage/.config/r50x-frontend/boot-status* \
+      /tmp/emmc_storage/.config/r50x-frontend/last-fallback* \
+      /tmp/emmc_storage/.config/r50x-frontend/data/boot-session.log \
+      /tmp/emmc_storage/.config/r50x-frontend/data/boot-ready.json \
+      /tmp/emmc_storage/.config/auto-install.log
+# STORAGE 已是整盘大小，不允许 eMMC 首启再走扩容/强制重启流程
+rm -f /tmp/emmc_storage/.please_resize_me
+mkdir -p /tmp/emmc_storage/.cache
+
+sync
+umount /tmp/emmc_storage
+rmdir /tmp/emmc_storage
 
 echo "Step 4: Updating extlinux.conf with new UUIDs (if hardcoded)..."
 mkdir -p /tmp/emmc_boot

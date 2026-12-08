@@ -94,4 +94,5 @@
     ZRAM_SWAP_SIZE="Auto"
 
   # Disk Swap (MiB; pairs with ZRAM on low-memory devices)
-    SWAP_FILE_SIZE="512"
+  # FrabbitOS RK3562：禁用磁盘 SWAP，保留 ZRAM，避免小容量 eMMC 被 swapfile 写满。
+    SWAP_FILE_SIZE="0"

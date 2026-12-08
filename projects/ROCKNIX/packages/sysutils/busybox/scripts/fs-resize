@@ -25,9 +25,15 @@ if [ -e /storage/.please_resize_me ] ; then
     TARGET_SIZE=$(basename "$RESIZE_FILE" | sed -E 's/^resize_storage_([0-9]+)G$/\1G/')
   fi
 
+  # RK3562 镜像会预置前端配置，只有镜像显式携带的一次性标记才允许扩容。
+  ALLOW_POPULATED_RESIZE=0
+  if [ -f /flash/allow-populated-resize ]; then
+    ALLOW_POPULATED_RESIZE=1
+  fi
+
   # this sh** was never intended to be used
   # on an already installed and running system
-  if [ -d /storage/.kodi -o -d /storage/.config -o -d /storage/.cache ] ; then
+  if [ "$ALLOW_POPULATED_RESIZE" != "1" ] && [ -d /storage/.kodi -o -d /storage/.config -o -d /storage/.cache ] ; then
     rm -f /storage/.please_resize_me
     sync
     echo "Resizing is not permitted - the system has already been initialised." | tee -a $LOG
@@ -51,7 +57,7 @@ if [ -e /storage/.please_resize_me ] ; then
       ;;
   esac
 
-  rm -f /storage/.please_resize_me
+  rm -f /storage/.please_resize_me /flash/allow-populated-resize
   sync
 
   echo "DISK: $DISK  PART: $PART" >>$LOG
