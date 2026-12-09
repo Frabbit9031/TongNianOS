@@ -277,6 +277,11 @@ mkimage_frabbit_autoinstall_marker() {
   if [ ! "${DEVICE}" = "RK356X" ] || [ ! "${SUBDEVICE}" = "RK3562" ]; then
     return 0
   fi
+  # SD 直玩变体不放置该标记，避免插卡首启就克隆到 eMMC 并关机
+  if [ "${FRABBITOS_IMAGE_VARIANT}" = "sd" ]; then
+    echo "image: SD variant - skipping auto-install-to-eMMC marker"
+    return 0
+  fi
   echo "FrabbitOS auto-install-to-eMMC marker (SD -> eMMC)" > "${IMG_TMP}/AUTOINSTALL_TO_EMMC"
   mcopy -o "${IMG_TMP}/AUTOINSTALL_TO_EMMC" ::
 }

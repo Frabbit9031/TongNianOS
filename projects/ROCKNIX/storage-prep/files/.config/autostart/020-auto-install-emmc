@@ -12,7 +12,7 @@ LOG="/storage/.config/auto-install.log"
 [ -f "${MARK}" ] || exit 0
 
 # 仅允许从 SD 卡（mmcblk1）触发
-BOOT_SRC=$(findmnt -no SOURCE /flash 2>/dev/null)
+BOOT_SRC=$(awk '$2=="/flash"{print $1}' /proc/mounts)
 case "${BOOT_SRC}" in
   /dev/mmcblk1*) ;;
   *) exit 0 ;;
@@ -20,7 +20,7 @@ esac
 
 [ -b /dev/mmcblk0 ] || { echo "$(date): no eMMC block device, skip." >>"${LOG}"; exit 0; }
 
-INSTALLER="/usr/config/modules/Install FRABBITOS to EMMC.sh"
+INSTALLER="/storage/.config/modules/MOD_TOOLS/Install FRABBITOS to EMMC.sh"
 [ -f "${INSTALLER}" ] || exit 0
 
 {

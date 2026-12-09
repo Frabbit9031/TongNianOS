@@ -1,0 +1,12 @@
+#!/bin/sh
+# 开机把启动链替换成 sway(Wayland) 版本
+for f in start_ppsspp.sh start_ppsspp2021.sh; do
+  if [ -f "/storage/.config/psp-wayland/$f" ]; then
+    umount "/usr/bin/$f" 2>/dev/null
+    mount --bind "/storage/.config/psp-wayland/$f" "/usr/bin/$f"
+  fi
+done
+if [ -f /storage/.config/wayland-launch/runemu.sh ]; then
+  umount /usr/bin/runemu.sh 2>/dev/null
+  mount --bind /storage/.config/wayland-launch/runemu.sh /usr/bin/runemu.sh
+fi

@@ -1,0 +1,6 @@
+# r50x 前端独占 KMS/DRM；游戏由 runemu 在 sway 内启动，此时必须保持 wayland 后端。
+# 注意：本机 busybox 的 pgrep -x 匹配不到进程（连 systemd 都匹配失败），
+# 不能用 pgrep 判断，改用 /proc/*/comm。
+if ! grep -qx sway /proc/[0-9]*/comm 2>/dev/null; then
+  export SDL_VIDEODRIVER=kmsdrm
+fi

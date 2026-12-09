@@ -25,6 +25,10 @@ DISK_BASENAME="${TARGET_IMG}/${IMAGE_NAME}"
 if [ -n "${SUBDEVICE}" ]; then
   DISK_BASENAME="${DISK_BASENAME}-${SUBDEVICE}"
 fi
+case "${FRABBITOS_IMAGE_VARIANT}" in
+  installer) DISK_BASENAME="${DISK_BASENAME}-EMMC-INSTALLER" ;;
+  sd)        DISK_BASENAME="${DISK_BASENAME}-SD" ;;
+esac
 DISK="${DISK_BASENAME}.img"
 
 # RK3566-Generic (Powkiddy BSP): GPT must expose uboot/resource for U-Boot HWID DTB

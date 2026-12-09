@@ -1,0 +1,8 @@
+# FrabbitOS RK3562：本机 dmc_ondemand 实测不会升频，游戏时锁在 528MHz。
+# 覆盖 099-freqfunctions 的 ondemand()：CPU 仍用 ondemand，DMC/GPU 直接满频。
+# 对 RetroArch、独立模拟器、Ports 全部生效（runemu.sh 启动游戏时会调用 ondemand）。
+ondemand() {
+  set_cpu_gov ondemand
+  set_dmc_gov performance
+  set_gpu_gov performance
+}

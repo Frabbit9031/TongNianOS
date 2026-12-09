@@ -32,7 +32,7 @@ function do_mkimage() {
     DISTRO_HOME_URL="${DISTRO_HOME_URL}" \
     TARGET_IMG="${TARGET_IMG}" \
     BUILD_NAME="${IMAGE_NAME}" \
-    IMAGE_NAME="${1:-${IMAGE_NAME}}" \
+    IMAGE_NAME="${1:-${IMAGE_NAME}}" FRABBITOS_IMAGE_VARIANT="${2:-}" \
     BOOTLOADER="${BOOTLOADER}" \
     KERNEL_NAME="${KERNEL_NAME}" \
     TARGET_KERNEL_ARCH="${TARGET_KERNEL_ARCH}" \
@@ -324,7 +324,13 @@ if [ "${1}" = "release" -o "${1}" = "mkimage" -o "${1}" = "noobs" ]; then
 
     if [ -n "${SUBDEVICES}" ]; then
       for SUBDEVICE in ${SUBDEVICES}; do
-        do_mkimage "${IMAGE_NAME}"
+        if [ "${DEVICE}" = "RK356X" ] && [ "${SUBDEVICE}" = "RK3562" ]; then
+          # 同一镜像出两种形态：安装卡（SD->eMMC）与 SD 直玩
+          do_mkimage "${IMAGE_NAME}" installer
+          do_mkimage "${IMAGE_NAME}" sd
+        else
+          do_mkimage "${IMAGE_NAME}"
+        fi
       done
     else
       do_mkimage

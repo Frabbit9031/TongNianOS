@@ -26,6 +26,14 @@ fi
 
 fp=$(printf 'TYM-MACHINE-V1|%s|%s' "$ser" "$emmc" | sha256sum | awk '{print $1}')
 
+FILE="$OUT_DIR/DEVICE_CODE.txt"
+# 已有机器码与当前硬件一致时直接退出，不重写文件及 generated 时间。
+if [ -f "$FILE" ] &&
+   [ "$(sed -n '1p' "$FILE" | tr -d '\r')" = "TYM_MACHINE_LICENSE" ] &&
+   [ "$(sed -n 's/^device_code=//p' "$FILE" | head -n 1 | tr -d '\r')" = "$fp" ]; then
+    exit 0
+fi
+
 mkdir -p "$OUT_DIR"
 tmp="$OUT_DIR/DEVICE_CODE.txt.new"
 {
