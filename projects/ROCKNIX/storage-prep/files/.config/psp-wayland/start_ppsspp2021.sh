@@ -69,7 +69,14 @@ fi
 
 ### FrabbitOS: 按 1202/1.8 的实测最佳值强制设置（每次启动都生效）
 FB_CONF=/storage/.config/ppsspp2021/PSP/SYSTEM/ppsspp.ini
+mkdir -p "$(dirname "${FB_CONF}")"
+# 首次运行没有 ini 时先落一个中文模板，避免 PPSSPP 自己生成英文默认值
+if [ ! -f "${FB_CONF}" ]; then
+  printf '[General]\nLanguage = zh_CN\n' > "${FB_CONF}"
+fi
 if [ -f "${FB_CONF}" ]; then
+  # 界面语言固定中文（只改第一个 Language，避免动到 [SystemParam] 的数值项）
+  awk 'BEGIN{done=0} !done && /^Language = /{print "Language = zh_CN"; done=1; next} {print}' "${FB_CONF}" > "${FB_CONF}.tmp" && mv "${FB_CONF}.tmp" "${FB_CONF}"
   sed -i 's/^CPUCore = .*/CPUCore = 1/' "${FB_CONF}"
   sed -i 's/^FrameSkip = .*/FrameSkip = 1/' "${FB_CONF}"
   sed -i 's/^AutoFrameSkip = .*/AutoFrameSkip = True/' "${FB_CONF}"
