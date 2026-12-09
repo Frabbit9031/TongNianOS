@@ -1,0 +1,42 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2026 FrabbitOS (https://github.com/Frabbit9031/FrabbitOS)
+#
+# 开机清零 RK817 的 POWER_EN_SAVE 寄存器（0x99/0xa4），
+# 防止关机后插入充电器自动开机（Xifan NGP45H / RK3562）。
+# 已经是 0x00 时不做任何写入，可反复执行。
+
+tr '\0' ' ' < /proc/device-tree/compatible 2>/dev/null | grep -qE 'rockchip,rk3566|rockchip,rk3562' || exit 0
+
+# 开机阶段 PATH 可能不含 /usr/sbin，这里显式补上
+export PATH="/usr/sbin:/usr/bin:/sbin:/bin:${PATH}"
+I2CGET="$(command -v i2cget 2>/dev/null || echo /usr/sbin/i2cget)"
+I2CSET="$(command -v i2cset 2>/dev/null || echo /usr/sbin/i2cset)"
+[ -x "${I2CGET}" ] && [ -x "${I2CSET}" ] || exit 0
+
+LOG="/storage/.config/fix-shutdown.log"
+BUS=""
+ADDR=""
+for dev in /sys/bus/i2c/devices/*-*; do
+  [ -d "${dev}" ] || continue
+  case "$(cat "${dev}/name" 2>/dev/null)" in
+    *rk817*)
+      base="${dev##*/}"
+      BUS="${base%%-*}"
+      ADDR="$((16#${base#*-}))"
+      break
+      ;;
+  esac
+done
+[ -n "${BUS}" ] || exit 0
+
+save0="$("${I2CGET}" -f -y "${BUS}" "${ADDR}" 0x99 2>/dev/null)" || exit 0
+save1="$("${I2CGET}" -f -y "${BUS}" "${ADDR}" 0xa4 2>/dev/null)" || exit 0
+[ -n "${save0}" ] && [ -n "${save1}" ] || exit 0
+
+if [ "${save0}" != "0x00" ] || [ "${save1}" != "0x00" ]; then
+  "${I2CSET}" -f -y "${BUS}" "${ADDR}" 0x99 0x00 2>/dev/null || exit 0
+  "${I2CSET}" -f -y "${BUS}" "${ADDR}" 0xa4 0x00 2>/dev/null || exit 0
+  echo "$(date '+%F %T'): RK817 POWER_EN_SAVE0/1 ${save0}/${save1} -> 0x00" >>"${LOG}"
+fi
+exit 0
