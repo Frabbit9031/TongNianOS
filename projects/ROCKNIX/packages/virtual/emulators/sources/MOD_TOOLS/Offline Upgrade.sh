@@ -17,7 +17,7 @@ ASSET_DIR="/usr/share/misc/offline-update"
 UPDATE_MARKER_DIR="/storage/.update"
 UPDATE_ROMS_DIR="/storage/roms/.update"
 REDIRECT_FILE="${UPDATE_MARKER_DIR}/redirect_part"
-DISTRO_PREFIX="FrabbitOS"
+DISTRO_PREFIX="TongNianOS"
 
 show_image() {
   local img="${1}"
