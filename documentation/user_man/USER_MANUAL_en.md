@@ -1,6 +1,6 @@
 # FrabbitOS — User manual (English)
 
-This manual is for users of [**FrabbitOS**](https://github.com/Frabbit9031/FrabbitOS) ([**Issues**](https://github.com/Frabbit9031/FrabbitOS/issues), [**Pull requests**](https://github.com/Frabbit9031/FrabbitOS/pulls) are handled there). It explains how this fork differs from upstream **ROCKNIX**: **additional emulators**, **extra supported devices**, **standalone emulator tweaks**, and the **optional first-boot storage layout that reserves space for a later exFAT “GAMES” partition**.
+This manual is for users of **FrabbitOS**. It explains how this fork differs from upstream **ROCKNIX**: **additional emulators**, **extra supported devices**, **standalone emulator tweaks**, and the **optional first-boot storage layout that reserves space for a later exFAT “GAMES” partition**.
 
 General ROCKNIX usage (Wi‑Fi, Bluetooth, RetroArch, EmulationStation, etc.) is still documented by the upstream project and community; **fork OTA / offline upgrades** are in **§10**. Other fork-specific topics follow below.**Before flashing**, check the device list in **§3** and obtain the latest build from the sources listed in **§1** (GitHub Releases).
 
@@ -17,11 +17,6 @@ This is a **personal build** whose goals are:
 - Document forks of **drastic_adv-sa** and **free-j2me** bindings and tweak paths.
 
 Always verify **exact device model**, **image file name**, and whether you configured **partition reservation flags before first boot**. Flashing firmware is risky: back up SD card or eMMC data first.
-
-**This fork — source code, Issues, Pull requests:** [**https://github.com/Frabbit9031/FrabbitOS**](https://github.com/Frabbit9031/FrabbitOS)
-
-- **Bug reports / feature requests:** [**https://github.com/Frabbit9031/FrabbitOS/issues**](https://github.com/Frabbit9031/FrabbitOS/issues)
-- **Code & documentation patches:** [**https://github.com/Frabbit9031/FrabbitOS/pulls**](https://github.com/Frabbit9031/FrabbitOS/pulls)
 
 **Latest nightly image downloads:** [**https://github.com/Frabbit9031/TongNianOS/releases**](https://github.com/Frabbit9031/TongNianOS/releases)
 
@@ -138,7 +133,7 @@ Clone boards often differ subtly. Mis-mapped hats, absent rumble, or odd analogu
 - Shows SDL2 controller state plus rumble/trigger‑motor probes; confirms kernel/SDL mapping assumptions.
 - Source tree: **`tools/sdl2-controller-test/`** (`README.md` explains host builds).
 
-File issues only after collecting evidence (photo of PCB/revision plus description). Open them at [**FrabbitOS Issues**](https://github.com/Frabbit9031/FrabbitOS/issues) with image filename/checksum whenever possible.
+File issues only after collecting evidence (photo of PCB/revision plus description). Report them through your purchase channel or after-sales support with image filename/checksum whenever possible.
 
 ---
 
@@ -272,7 +267,6 @@ For **offline** upgrades (no reliable GitHub access, or you prefer downloading o
 
 | Item | Notes |
 |------|-------|
-| [**FrabbitOS**](https://github.com/Frabbit9031/FrabbitOS) | Source + [**Issues**](https://github.com/Frabbit9031/FrabbitOS/issues)/[**PRs**](https://github.com/Frabbit9031/FrabbitOS/pulls) |
 | [**FrabbitOS releases**](https://github.com/Frabbit9031/TongNianOS/releases) | Firmware downloads |
 | Repo root **`README.md`** | High-level changelog |
 | **`USER_MANUAL_cn.md`** / **`USER_MANUAL_en.md`** | This handbook (Zh / EN) |

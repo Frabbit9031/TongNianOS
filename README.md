@@ -1,4 +1,4 @@
-[![Latest Version](https://img.shields.io/github/release/Frabbit9031/FrabbitOS.svg?color=3b82f6&label=latest%20version&style=flat-square)](https://github.com/Frabbit9031/FrabbitOS/releases/latest) [![Activity](https://img.shields.io/github/commit-activity/m/Frabbit9031/FrabbitOS?color=3b82f6&style=flat-square)](https://github.com/Frabbit9031/FrabbitOS/commits) [![Pull Requests](https://img.shields.io/github/issues-pr-closed/Frabbit9031/FrabbitOS.svg?color=3b82f6&style=flat-square)](https://github.com/Frabbit9031/FrabbitOS/pulls)
+[![Latest Version](https://img.shields.io/github/release/Frabbit9031/TongNianOS.svg?color=3b82f6&label=latest%20version&style=flat-square)](https://github.com/Frabbit9031/TongNianOS/releases/latest) [![Activity](https://img.shields.io/github/commit-activity/m/Frabbit9031/TongNianOS?color=3b82f6&style=flat-square)](https://github.com/Frabbit9031/TongNianOS/commits) [![Pull Requests](https://img.shields.io/github/issues-pr-closed/Frabbit9031/TongNianOS.svg?color=3b82f6&style=flat-square)](https://github.com/Frabbit9031/TongNianOS/pulls)
 
 ---
 

@@ -38,9 +38,6 @@
 # Documentation URL
   WIKI_URL="https://rocknix.org"
 
-# Where to report bugs
-  BUG_REPORT_URL="https://github.com/Frabbit9031/FrabbitOS/issues"
-
 # Root password to integrate in the target system
   ROOT_PASSWORD="carrot"
 

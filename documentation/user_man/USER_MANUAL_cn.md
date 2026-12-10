@@ -24,11 +24,6 @@
 
 如遇问题请先确认：**设备型号、镜像文件名、是否在首次启动前配置过分区保留文件**。刷机有风险，请先备份 SD 卡或 eMMC 上的重要数据。
 
-**本改版工程（源码、Issue、Pull Request）：** [**https://github.com/Frabbit9031/FrabbitOS**](https://github.com/Frabbit9031/FrabbitOS)
-
-- **反馈缺陷与功能请求**（Issue）：[**https://github.com/Frabbit9031/FrabbitOS/issues**](https://github.com/Frabbit9031/FrabbitOS/issues)
-- **提交代码与文档改动**（Pull Request）：[**https://github.com/Frabbit9031/FrabbitOS/pulls**](https://github.com/Frabbit9031/FrabbitOS/pulls)
-
 **最新镜像下载（GitHub Releases，Nightly）：** [**https://github.com/Frabbit9031/TongNianOS/releases**](https://github.com/Frabbit9031/TongNianOS/releases)
 
 
@@ -199,7 +194,7 @@ RK3326 等平台上**山寨／克隆机型批次多**，即便名称与 §3 列�
 
 完成手柄测试后再进游戏／模拟器，可显著减少「误判为 ROM 问题」的情况；若测试结果与预期不符，请携带 **测试结果描述与机型改版信息** 向社区反馈。
 
-若某机型在表中但启动异常，请到 [**FrabbitOS Issues**](https://github.com/Frabbit9031/FrabbitOS/issues) 新开反馈，附带 **完整镜像文件名、哈希（如有）与硬件改版照片／铭牌信息**。
+若某机型在表中但启动异常，请携带 **完整镜像文件名、哈希（如有）与硬件改版照片／铭牌信息**，通过购买渠道或售后反馈。
 
 ---
 
@@ -386,7 +381,6 @@ RK3326 等平台上**山寨／克隆机型批次多**，即便名称与 §3 列�
 
 | 文档／入口 | 内容 |
 |------------|------|
-| [**FrabbitOS（本改版 GitHub）**](https://github.com/Frabbit9031/FrabbitOS) | 源码仓库；[**Issues**](https://github.com/Frabbit9031/FrabbitOS/issues) 报错与需求；[**Pull requests**](https://github.com/Frabbit9031/FrabbitOS/pulls) 贡献代码与文档 |
 | [**FrabbitOS Releases**](https://github.com/Frabbit9031/TongNianOS/releases) | **最新预编译镜像**（GitHub） |
 | [README.md](README.md) | Fork 简介、额外模拟器与机型表格、上游链接 |
 | [USER_MANUAL_cn.md](USER_MANUAL_cn.md) | 本文（中文）：用户面向总览与本改版特有功能 |
@@ -399,4 +393,4 @@ RK3326 等平台上**山寨／克隆机型批次多**，即便名称与 §3 列�
 | [DRASTIC_USER_MANUAL_en.md](DRASTIC_USER_MANUAL_en.md) | drastic_adv 布局 JSON 说明（英文） |
 | **`/roms/ebook/*.pdf`** | （若构建镜像时打包）`/usr/share/misc/doc/rocknix-user-man/` 下 PDF 可于首次开机复制到 **`/roms/ebook/`**便于 **EBOOK／kebook**；当前 Markdown 以 `*_cn.md`／`*_en.md` 成对维护（亦可通过独立手册仓库 Releases 分发 PDF）。 |
 
-如对本文有增补建议（某一机型的实测 `resize_storage_XXG` 数值、GAMES 挂载路径、eMMC 刷写兼容性等），欢迎在 [**FrabbitOS**](https://github.com/Frabbit9031/FrabbitOS) 开出 [**Issue**](https://github.com/Frabbit9031/FrabbitOS/issues) 或直接提交 [**Pull Request**](https://github.com/Frabbit9031/FrabbitOS/pulls)。
+如对本文有增补建议（某一机型的实测 `resize_storage_XXG` 数值、GAMES 挂载路径、eMMC 刷写兼容性等），欢迎通过购买渠道或售后反馈。
