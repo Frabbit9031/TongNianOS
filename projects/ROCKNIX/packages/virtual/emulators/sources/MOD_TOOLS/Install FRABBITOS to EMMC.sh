@@ -225,8 +225,12 @@ echo "Step 3.5: Deploying frontend and configs to new STORAGE..."
 mkdir -p /tmp/emmc_storage
 mount ${DST_DISK}p2 /tmp/emmc_storage
 
+# 卡2（外置游戏卡）会被自动挂到 /storage/games-external 并可能 bind 成 /storage/roms，
+# 必须一起排除，否则会把卡2整盘游戏复制进 eMMC，空间不足时安装会中断。
 rsync -a \
     --exclude='/roms/' \
+    --exclude='/games-external/' \
+    --exclude='/games-internal/' \
     --exclude='/.cache/' \
     --exclude='/lost+found/' \
     --exclude='/savestates/' \
