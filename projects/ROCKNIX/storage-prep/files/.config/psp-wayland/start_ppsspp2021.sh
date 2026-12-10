@@ -75,8 +75,13 @@ if [ ! -f "${FB_CONF}" ]; then
   printf '[General]\nLanguage = zh_CN\n' > "${FB_CONF}"
 fi
 if [ -f "${FB_CONF}" ]; then
-  # 界面语言固定中文（只改第一个 Language，避免动到 [SystemParam] 的数值项）
-  awk 'BEGIN{done=0} !done && /^Language = /{print "Language = zh_CN"; done=1; next} {print}' "${FB_CONF}" > "${FB_CONF}.tmp" && mv "${FB_CONF}.tmp" "${FB_CONF}"
+  # 界面语言固定中文（只动 [General] 的 Language，不动 [SystemParam] 的数值项）。
+  # 官方模板 ini 没有 Language 行，仅替换会漏掉首次启动，故无此行时插入到 [General] 段首。
+  if grep -q '^Language = ' "${FB_CONF}" 2>/dev/null; then
+    awk 'BEGIN{done=0} !done && /^Language = /{print "Language = zh_CN"; done=1; next} {print}' "${FB_CONF}" > "${FB_CONF}.tmp" && mv "${FB_CONF}.tmp" "${FB_CONF}"
+  else
+    awk 'BEGIN{done=0} !done && index($0,"[General]")>0 {print; print "Language = zh_CN"; done=1; next} {print} END{if(!done){print "[General]"; print "Language = zh_CN"}}' "${FB_CONF}" > "${FB_CONF}.tmp" && mv "${FB_CONF}.tmp" "${FB_CONF}"
+  fi
   sed -i 's/^CPUCore = .*/CPUCore = 1/' "${FB_CONF}"
   sed -i 's/^FrameSkip = .*/FrameSkip = 1/' "${FB_CONF}"
   sed -i 's/^AutoFrameSkip = .*/AutoFrameSkip = True/' "${FB_CONF}"

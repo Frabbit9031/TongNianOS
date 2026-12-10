@@ -126,6 +126,15 @@ fi
 
 
 ### FrabbitOS: 按 1202/1.8 的实测最佳值强制设置（每次启动都生效）
+# 新版 PPSSPP 界面语言同样固定中文（有 Language 行则替换，无则插入 [General] 段首）
+LANG_CONF="${CONF_DIR}/${PPSSPP_INI}"
+if [ -f "${LANG_CONF}" ]; then
+  if grep -q '^Language = ' "${LANG_CONF}" 2>/dev/null; then
+    awk 'BEGIN{done=0} !done && /^Language = /{print "Language = zh_CN"; done=1; next} {print}' "${LANG_CONF}" > "${LANG_CONF}.tmp" && mv "${LANG_CONF}.tmp" "${LANG_CONF}"
+  else
+    awk 'BEGIN{done=0} !done && index($0,"[General]")>0 {print; print "Language = zh_CN"; done=1; next} {print} END{if(!done){print "[General]"; print "Language = zh_CN"}}' "${LANG_CONF}" > "${LANG_CONF}.tmp" && mv "${LANG_CONF}.tmp" "${LANG_CONF}"
+  fi
+fi
 FB_CONF=/storage/.config/ppsspp2021/PSP/SYSTEM/ppsspp.ini
 if [ -f "${FB_CONF}" ]; then
   sed -i 's/^CPUCore = .*/CPUCore = 1/' "${FB_CONF}"
