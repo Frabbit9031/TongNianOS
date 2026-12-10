@@ -8,7 +8,7 @@ on:
 
 jobs:
   get-sources:
-    if: (github.event_name != 'schedule') || (github.repository == 'Frabbit9031/FrabbitOS' && github.ref_name == 'next')
+    if: github.event_name != 'schedule'
     name: Get sources (${{ matrix.device }})
     runs-on: ubuntu-24.04
     env:

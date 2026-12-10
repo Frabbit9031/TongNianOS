@@ -84,7 +84,7 @@ on:
 
 jobs:
   set-envs:
-    if: (github.event_name != 'schedule') || (github.repository == 'Frabbit9031/FrabbitOS' && github.ref_name == 'next')
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
     outputs:
       NIGHTLY: ${{ github.event_name == 'workflow_dispatch' && inputs.release == true && 'no' || 'yes' }}
@@ -206,7 +206,7 @@ jobs:
 
   preflight:
     name: Preflight static checks
-    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && (github.event_name != 'schedule' || (github.repository == 'Frabbit9031/FrabbitOS' && github.ref_name == 'next'))
+    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && github.event_name != 'schedule'
     needs: set-envs
     runs-on: ubuntu-24.04
     steps:
@@ -353,7 +353,7 @@ jobs:
           echo "=============================="
 
   build-docker:
-    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && (github.event_name != 'schedule' || (github.repository == 'Frabbit9031/FrabbitOS' && github.ref_name == 'next'))
+    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && github.event_name != 'schedule'
     name: Docker
     needs:
       - set-envs
@@ -363,7 +363,7 @@ jobs:
       OWNER_LC: ${{ needs.set-envs.outputs.OWNER_LC }}
 
   rk3326-dtbselect-windows:
-    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && ((github.event_name != 'schedule') || (github.repository == 'Frabbit9031/FrabbitOS' && github.ref_name == 'next'))
+    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && github.event_name != 'schedule'
     needs:
       - set-envs
       - build-docker
@@ -374,7 +374,7 @@ jobs:
     secrets: inherit
 
   rk3326s-dtbselect-windows:
-    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && ((github.event_name != 'schedule') || (github.repository == 'Frabbit9031/FrabbitOS' && github.ref_name == 'next'))
+    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && github.event_name != 'schedule'
     needs:
       - set-envs
       - build-docker
@@ -384,7 +384,7 @@ jobs:
     secrets: inherit
 
   rk3566-dtbselect-windows:
-    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && ((github.event_name != 'schedule') || (github.repository == 'Frabbit9031/FrabbitOS' && github.ref_name == 'next'))
+    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && github.event_name != 'schedule'
     needs:
       - set-envs
       - build-docker
@@ -395,7 +395,7 @@ jobs:
     secrets: inherit
 
   rk356x-dtbselect-windows:
-    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && ((github.event_name != 'schedule') || (github.repository == 'Frabbit9031/FrabbitOS' && github.ref_name == 'next'))
+    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && github.event_name != 'schedule'
     needs:
       - set-envs
       - build-docker
@@ -405,7 +405,7 @@ jobs:
     secrets: inherit
 
   user-manual-pdfs:
-    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && ((github.event_name != 'schedule') || (github.repository == 'Frabbit9031/FrabbitOS' && github.ref_name == 'next'))
+    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && github.event_name != 'schedule'
     needs:
       - set-envs
       - build-docker
@@ -413,7 +413,7 @@ jobs:
     secrets: inherit
 
   build-devices:
-    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && ((github.event_name != 'schedule') || (github.repository == 'Frabbit9031/FrabbitOS' && github.ref_name == 'next'))
+    if: needs.set-envs.outputs.SHOULD_BUILD == 'yes' && github.event_name != 'schedule'
     name: Build Devices
     needs:
       - set-envs
@@ -438,7 +438,7 @@ jobs:
       OFFICIAL: ${{ needs.set-envs.outputs.OFFICIAL }}
 
   rerun-failed-jobs:
-    if: always() && !cancelled() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && fromJSON(github.run_attempt) < 3 && github.ref_name == 'next' && (github.event_name != 'schedule' || github.repository == 'Frabbit9031/FrabbitOS')
+    if: always() && !cancelled() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) && fromJSON(github.run_attempt) < 3 && github.event_name != 'schedule'
     needs: build-devices
     runs-on: ubuntu-24.04
     steps:
@@ -537,13 +537,13 @@ jobs:
      - name: Upload files to Baidu Cloud
        if: env.new_commits == 'true' || needs.set-envs.outputs.DEBUG == 'yes'
        run: |
-         BaiduPCS-Go mkdir "/frabbitos" 2>/dev/null || true
+         BaiduPCS-Go mkdir "/tongnian" 2>/dev/null || true
          if [ "${{ needs.set-envs.outputs.DEBUG }}" = "yes" ]; then
-           BaiduPCS-Go mkdir "/frabbitos/debug" 2>/dev/null || true
-           REMOTE_DIR="/frabbitos/debug/${{ env.DATE }}"
+           BaiduPCS-Go mkdir "/tongnian/debug" 2>/dev/null || true
+           REMOTE_DIR="/tongnian/debug/${{ env.DATE }}"
          else
-           BaiduPCS-Go mkdir "/frabbitos/nightly" 2>/dev/null || true
-           REMOTE_DIR="/frabbitos/nightly/${{ env.DATE }}"
+           BaiduPCS-Go mkdir "/tongnian/nightly" 2>/dev/null || true
+           REMOTE_DIR="/tongnian/nightly/${{ env.DATE }}"
          fi
          BaiduPCS-Go mkdir "$REMOTE_DIR" || echo "Directory may already exist"
          UPDATE_REMOTE_DIR="${REMOTE_DIR}/update"
@@ -643,9 +643,9 @@ jobs:
           BaiduPCS-Go who > /dev/null 2>&1
       - name: Upload files to Baidu Cloud
         run: |
-          BaiduPCS-Go mkdir "/frabbitos" 2>/dev/null || true
-          BaiduPCS-Go mkdir "/frabbitos/stable" 2>/dev/null || true
-          REMOTE_DIR="/frabbitos/stable/${{ env.DATE }}"
+          BaiduPCS-Go mkdir "/tongnian" 2>/dev/null || true
+          BaiduPCS-Go mkdir "/tongnian/stable" 2>/dev/null || true
+          REMOTE_DIR="/tongnian/stable/${{ env.DATE }}"
           BaiduPCS-Go mkdir "$REMOTE_DIR" || echo "Directory may already exist"
           UPDATE_REMOTE_DIR="${REMOTE_DIR}/update"
           BaiduPCS-Go mkdir "$UPDATE_REMOTE_DIR" || echo "Directory may already exist"
