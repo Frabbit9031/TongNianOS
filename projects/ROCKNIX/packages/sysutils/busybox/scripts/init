@@ -846,7 +846,7 @@ resolve_update_redirect() {
   return 0
 }
 
-# Match OTA package FRABBITOS-{HW_DEVICE}.{HW_ARCH}-{DATE}.tar (same as rocknix-update).
+# Match OTA package TongNianOS-{HW_DEVICE}.{HW_ARCH}-{DATE}.tar (same as rocknix-update).
 load_hw_identity() {
   if [ -f /sysroot/etc/os-release ]; then
     . /sysroot/etc/os-release
@@ -863,7 +863,7 @@ find_device_update_tar() {
     return 1
   fi
 
-  pkg_prefix="@DISTRONAME@-${HW_DEVICE}.${HW_ARCH}-"
+  pkg_prefix="TongNianOS-${HW_DEVICE}.${HW_ARCH}-"
   tar=$(ls -1 "${update_dir}/${pkg_prefix}"*.tar 2>/dev/null | sort -r | head -n 1)
   [ -n "${tar}" ] || return 1
   printf '%s\n' "${tar}"
@@ -939,10 +939,10 @@ check_update() {
 
   hdmi_con
 
-  echo "${UPDATE_TAR} ${UPDATE_IMG} ${UPDATE_IMG_GZ}" 2>&1 | grep @DISTRONAME@ 2>&1 >/dev/null
+  echo "${UPDATE_TAR} ${UPDATE_IMG} ${UPDATE_IMG_GZ}" 2>&1 | grep TongNianOS 2>&1 >/dev/null
   if [ "$?" -ne "0" ]
   then
-    echo "Unsupported operating system update.  Please only use @DISTRONAME@ update packages with this distribution."
+    echo "Unsupported operating system update.  Please only use TongNianOS update packages with this distribution."
     do_cleanup
     StartProgress countdown "Reboot in 5s... " 5 "now"
     reboot

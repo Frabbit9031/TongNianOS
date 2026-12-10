@@ -11,15 +11,19 @@
   GIT_ORGANIZATION="Frabbit9031"
 
 # The name of the github project for updates
-  GIT_REPO="FrabbitOS"
+  GIT_REPO="TongNianOS"
 
 # Name of the Distro to build (full name, without special characters)
-# Used for image filenames, OTA package names and partition labels.
+# Name of the Distro, used internally (partition labels and legacy naming).
+# The system itself stays FrabbitOS; only the shipped file names change.
   DISTRONAME="FRABBITOS"
+
+# Prefix for image / OTA package filenames only (product name on the release page).
+  DISTRO_IMAGE_PREFIX="TongNianOS"
 
 # Hostname shown in the shell prompt (root@<hostname>) and on the network.
 # Decoupled from DISTRONAME so the prompt displays FrabbitOS while image
-# filenames / partition labels keep the all-caps FRABBITOS convention.
+# filenames use TongNianOS and partition labels keep the FRABBITOS convention.
   DISTRO_HOSTNAME="FrabbitOS"
 
 # Name of the OS to build (full name, lower case, without special characters)

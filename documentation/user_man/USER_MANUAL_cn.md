@@ -5,7 +5,7 @@
 ## 快速上手
 
 1. **确认机型与 SoC**：对照 §3 机型表，确定你的设备属于 RK3326 / RK3562 / RK3566-Generic / RK3566-Specific / S905 中的哪一个
-2. **下载镜像**：从 [FrabbitOS Releases](https://github.com/Frabbit9031/FrabbitOS/releases) 下载对应机型的 `.img.gz`（文件名里带 SoC 后缀，如 `*RK3562.img.gz`）
+2. **下载镜像**：从 [FrabbitOS Releases](https://github.com/Frabbit9031/TongNianOS/releases) 下载对应机型的 `.img.gz`（文件名里带 SoC 后缀，如 `*RK3562.img.gz`）
 3. **写入 TF 卡**：用 balenaEtcher / Rufus / Win32 Disk Imager 等工具将镜像写入 TF 卡（≥ 8 GB）
 4. **（可选）预留 exFAT 游戏分区**：若要为 Windows/macOS 预留独立的 exFAT 游戏分区，在 FAT 启动分区根目录新建空文件 `resize_storage_32G`（按需改数字）；跳过此步即按常规方式单分区自动扩容
 5. **首次开机**：插入设备后首次开机等待约 30 秒（自动扩容 + 首次安装依赖），系统会自动重启一次，之后进入 EmulationStation
@@ -29,7 +29,7 @@
 - **反馈缺陷与功能请求**（Issue）：[**https://github.com/Frabbit9031/FrabbitOS/issues**](https://github.com/Frabbit9031/FrabbitOS/issues)
 - **提交代码与文档改动**（Pull Request）：[**https://github.com/Frabbit9031/FrabbitOS/pulls**](https://github.com/Frabbit9031/FrabbitOS/pulls)
 
-**最新镜像下载（GitHub Releases，Nightly）：** [**https://github.com/Frabbit9031/FrabbitOS/releases**](https://github.com/Frabbit9031/FrabbitOS/releases)
+**最新镜像下载（GitHub Releases，Nightly）：** [**https://github.com/Frabbit9031/TongNianOS/releases**](https://github.com/Frabbit9031/TongNianOS/releases)
 
 
 与 **ROCKNIX 主线**相关且非本改版特有的问题，请通过你通常使用的 ROCKNIX 支持渠道或社区寻求说明。
@@ -348,7 +348,7 @@ RK3326 等平台上**山寨／克隆机型批次多**，即便名称与 §3 列�
 
 ## 11. 系统 OTA 升级（含离线方式）
 
-本改版支持通过 GitHub Releases 拉取 **`FRABBITOS-<机型>.<架构>-<日期>.tar`** 进行 OTA。常见方式：
+本改版支持通过 GitHub Releases 拉取 **`TongNianOS-<机型>.<架构>-<日期>.tar`** 进行 OTA。常见方式：
 
 - **在线升级**：在系统设置中启用更新后，由 **`rocknix-update`**（ROCKNIX 框架继承的 OTA 工具名）从 GitHub 下载；联网正常时可在 EmulationStation 更新流程或终端执行 `rocknix-update update`。
 - **空间不足时的自动回退**：若 **`/storage`** 剩余空间不足（约需 2 GiB），在线下载会自动改存 **`/storage/roms/.update/`**（要求 **roms 落在外置 SD 等独立分区**），并在 **`/storage/.update/redirect_part`** 写入该分区设备名，供下次启动时 init 挂载并应用更新。
@@ -358,13 +358,13 @@ RK3326 等平台上**山寨／克隆机型批次多**，即便名称与 §3 列�
 ### 11.1 适用场景
 
 - 设备不能稳定访问 GitHub；
-- 已在 PC 上从 [**FrabbitOS Releases**](https://github.com/Frabbit9031/FrabbitOS/releases)下载好与本机 **SoC／架构／日期** 匹配的 OTA 包；
+- 已在 PC 上从 [**FrabbitOS Releases**](https://github.com/Frabbit9031/TongNianOS/releases)下载好与本机 **SoC／架构／日期** 匹配的 OTA 包；
 - **`/storage` 空间紧张**，希望把大包放在 **外置游戏分区**（`/storage/roms` 所在独立分区）。
 
 ### 11.2 准备文件
 
 1. 将 OTA 包复制到设备上的 **`/storage/roms/.update/`**（目录不存在时可自行创建）。  
-   文件名形如 **`FRABBITOS-RK3326.aarch64-20260601.tar`**（以你机型与发布页为准）。
+   文件名形如 **`TongNianOS-RK3326.aarch64-20260601.tar`**（以你机型与发布页为准）。
 2. **建议**同时放入同名的 **`*.sha256`** 校验文件（与在线升级相同）；脚本会在写入重定向前自动校验。
 3. 确认 **`/storage/roms`** 已挂载，且 **`df /storage/roms`** 显示的块设备与 **`/storage`** **不是同一分区**（例如外置 SD 为 `mmcblk1p1`）。若 roms 与 storage 同盘，请改将包放到 **`/storage/.update/`**，无需离线重定向脚本。
 
@@ -387,7 +387,7 @@ RK3326 等平台上**山寨／克隆机型批次多**，即便名称与 §3 列�
 | 文档／入口 | 内容 |
 |------------|------|
 | [**FrabbitOS（本改版 GitHub）**](https://github.com/Frabbit9031/FrabbitOS) | 源码仓库；[**Issues**](https://github.com/Frabbit9031/FrabbitOS/issues) 报错与需求；[**Pull requests**](https://github.com/Frabbit9031/FrabbitOS/pulls) 贡献代码与文档 |
-| [**FrabbitOS Releases**](https://github.com/Frabbit9031/FrabbitOS/releases) | **最新预编译镜像**（GitHub） |
+| [**FrabbitOS Releases**](https://github.com/Frabbit9031/TongNianOS/releases) | **最新预编译镜像**（GitHub） |
 | [README.md](README.md) | Fork 简介、额外模拟器与机型表格、上游链接 |
 | [USER_MANUAL_cn.md](USER_MANUAL_cn.md) | 本文（中文）：用户面向总览与本改版特有功能 |
 | [USER_MANUAL_en.md](USER_MANUAL_en.md) | 英文手册（内容对应） |

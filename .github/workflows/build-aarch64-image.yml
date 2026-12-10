@@ -307,18 +307,18 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FRABBITOS-image-${{ inputs.DEVICE }}-${{ env.DATE }}
+          name: TongNianOS-image-${{ inputs.DEVICE }}-${{ env.DATE }}
           path: |
-            target/FRABBITOS-*.img.gz
-            target/FRABBITOS-*.img.gz.sha256
+            target/TongNianOS-*.img.gz
+            target/TongNianOS-*.img.gz.sha256
           compression-level: 0
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FRABBITOS-update-${{ inputs.DEVICE }}-${{ env.DATE }}
+          name: TongNianOS-update-${{ inputs.DEVICE }}-${{ env.DATE }}
           path: |
-            target/FRABBITOS-*.tar
-            target/FRABBITOS-*.tar.sha256
+            target/TongNianOS-*.tar
+            target/TongNianOS-*.tar.sha256
           compression-level: 0
           if-no-files-found: error

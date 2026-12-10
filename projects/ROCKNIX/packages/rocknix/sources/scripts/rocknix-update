@@ -4,7 +4,7 @@
 
 . /etc/profile
 
-DISTRO_PREFIX="FRABBITOS"
+DISTRO_PREFIX="TongNianOS"
 GITHUB_ORG="${GIT_ORGANIZATION:-Frabbit9031}"
 GITHUB_REPO_NAME="${GIT_REPO:-TongNianOS}"
 GITHUB_REPO="${GITHUB_ORG}/${GITHUB_REPO_NAME}"
@@ -12,7 +12,7 @@ GITHUB_API="https://api.github.com/repos/${GITHUB_REPO}"
 
 FORCE="$(get_setting updates.force)"
 
-# OTA package: FRABBITOS-{SOC}.{ARCH}-{DATE}.tar (same for RK3326 / RK3566 platforms)
+# OTA package: TongNianOS-{SOC}.{ARCH}-{DATE}.tar (same for RK3326 / RK3566 platforms)
 update_package_name() {
   printf '%s-%s.%s-%s.tar' "${DISTRO_PREFIX}" "${HW_DEVICE}" "${HW_ARCH}" "$1"
 }

@@ -153,7 +153,7 @@ build:RK3326/RK3566
 - **All devices:** `build:ALL`
 - **Skip builds:** leave `build:` empty or omit the line
 
-CI runs when the PR is opened, updated, or when you edit the description. After a successful build, download `FRABBITOS-image-*` and `FRABBITOS-update-*` artifacts from the workflow run on the **Checks** tab. PR builds are for testing only and are not published as releases.
+CI runs when the PR is opened, updated, or when you edit the description. After a successful build, download `TongNianOS-image-*` and `TongNianOS-update-*` artifacts from the workflow run on the **Checks** tab. PR builds are for testing only and are not published as releases.
 
 ## Screenshots
 

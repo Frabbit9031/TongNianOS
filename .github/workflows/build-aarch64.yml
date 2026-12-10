@@ -51,7 +51,7 @@ jobs:
 
       - name: Retrieve ccache
         run: |
-          BASE="https://github.com/${{ github.repository_owner }}/${{ vars.CACHE_REPO || 'distribution-cache' }}/releases/download/ccache"
+          BASE="https://github.com/${{ github.repository_owner }}/${{ vars.CACHE_REPO || 'TongNianOS-cache' }}/releases/download/ccache"
           PREFIX="ccache-aarch64-${{ inputs.DEVICE }}.tar.part-"
           found_any=0
           for suffix in $(printf "%s\n" {a..z}{a..z}); do
@@ -113,10 +113,10 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FRABBITOS-base-image-${{ inputs.DEVICE }}-${{ env.DATE }}
+          name: TongNianOS-base-image-${{ inputs.DEVICE }}-${{ env.DATE }}
           path: |
-            target/FRABBITOS-*.img.gz
-            target/FRABBITOS-*.img.gz.sha256
+            target/TongNianOS-*.img.gz
+            target/TongNianOS-*.img.gz.sha256
           compression-level: 0
           if-no-files-found: error
 
@@ -167,7 +167,7 @@ jobs:
           prerelease: true
           body: ccache
           token: ${{ secrets.GH_PAT }}
-          repo: ${{ vars.CACHE_REPO || 'distribution-cache' }}
+          repo: ${{ vars.CACHE_REPO || 'TongNianOS-cache' }}
         continue-on-error: true
 
       - name: Print space

@@ -15,7 +15,7 @@ export DISPLAY=:0.0
 UPDATE_MARKER_DIR="/storage/.update"
 UPDATE_ROMS_DIR="/storage/roms/.update"
 REDIRECT_FILE="${UPDATE_MARKER_DIR}/redirect_part"
-DISTRO_PREFIX="FRABBITOS"
+DISTRO_PREFIX="TongNianOS"
 FLASH_FREE_MIN=$((5 * 1024 * 1024))
 TMP_ASSET_DIR=$(mktemp -d -p /tmp)
 

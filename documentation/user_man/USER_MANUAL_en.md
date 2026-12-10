@@ -23,7 +23,7 @@ Always verify **exact device model**, **image file name**, and whether you confi
 - **Bug reports / feature requests:** [**https://github.com/Frabbit9031/FrabbitOS/issues**](https://github.com/Frabbit9031/FrabbitOS/issues)
 - **Code & documentation patches:** [**https://github.com/Frabbit9031/FrabbitOS/pulls**](https://github.com/Frabbit9031/FrabbitOS/pulls)
 
-**Latest nightly image downloads:** [**https://github.com/Frabbit9031/FrabbitOS/releases**](https://github.com/Frabbit9031/FrabbitOS/releases)
+**Latest nightly image downloads:** [**https://github.com/Frabbit9031/TongNianOS/releases**](https://github.com/Frabbit9031/TongNianOS/releases)
 
 
 For bugs that obviously belong to **upstream ROCKNIX only**, use the support channels you normally use for that project, or seek guidance from the broader ROCKNIX community.
@@ -234,7 +234,7 @@ Other MOD entries (bezels unzip, SDL DB generator, **Offline Upgrade** for OTA p
 
 ## 10. System OTA updates (including offline)
 
-This fork ships **`FRABBITOS-<device>.<arch>-<date>.tar`** packages via GitHub Releases.
+This fork ships **`TongNianOS-<device>.<arch>-<date>.tar`** packages via GitHub Releases.
 
 - **Online:** enable updates in system settings; **`rocknix-update`** downloads from GitHub (EmulationStation flow or `rocknix-update update` in a shell).
 - **Low `/storage` space:** when ~2 GiB free space is unavailable on **`/storage`**, the downloader stores files under **`/storage/roms/.update/`** instead (requires **roms on a separate partition**, e.g. external microSD) and writes the block device path to **`/storage/.update/redirect_part`** so init can mount that partition on the next boot.
@@ -244,13 +244,13 @@ For **offline** upgrades (no reliable GitHub access, or you prefer downloading o
 ### 10.1 When to use offline mode
 
 - No stable network to GitHub;
-- You already fetched a matching OTA from [**FrabbitOS Releases**](https://github.com/Frabbit9031/FrabbitOS/releases);
+- You already fetched a matching OTA from [**FrabbitOS Releases**](https://github.com/Frabbit9031/TongNianOS/releases);
 - **`/storage` is tight** and you want the large `.tar` on the **games partition** backing **`/storage/roms`**.
 
 ### 10.2 Prepare files
 
 1. Copy the OTA **`.tar`** to **`/storage/roms/.update/`** on the device (create the folder if needed).  
-   Example name: **`FRABBITOS-RK3326.aarch64-20260601.tar`** — must match your SoC/arch/build.
+   Example name: **`TongNianOS-RK3326.aarch64-20260601.tar`** — must match your SoC/arch/build.
 2. **Recommended:** place the companion **`*.sha256`** file next to it; the tool verifies before writing the redirect marker.
 3. Ensure **`/storage/roms`** is mounted and **`df /storage/roms`** reports a **different** block device than **`/storage`**. If both live on the same partition, put the package in **`/storage/.update/`** instead and skip the offline redirect tool.
 
@@ -273,7 +273,7 @@ For **offline** upgrades (no reliable GitHub access, or you prefer downloading o
 | Item | Notes |
 |------|-------|
 | [**FrabbitOS**](https://github.com/Frabbit9031/FrabbitOS) | Source + [**Issues**](https://github.com/Frabbit9031/FrabbitOS/issues)/[**PRs**](https://github.com/Frabbit9031/FrabbitOS/pulls) |
-| [**FrabbitOS releases**](https://github.com/Frabbit9031/FrabbitOS/releases) | Firmware downloads |
+| [**FrabbitOS releases**](https://github.com/Frabbit9031/TongNianOS/releases) | Firmware downloads |
 | Repo root **`README.md`** | High-level changelog |
 | **`USER_MANUAL_cn.md`** / **`USER_MANUAL_en.md`** | This handbook (Zh / EN) |
 | **`J2ME_USER_MANUAL_*.md`** | J2ME hotkeys/bindings |

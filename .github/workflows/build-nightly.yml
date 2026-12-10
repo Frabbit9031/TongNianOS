@@ -473,12 +473,12 @@ jobs:
      - name: Download artifacts
        uses: actions/download-artifact@v4
        with:
-         pattern: FRABBITOS-image*
+         pattern: TongNianOS-image*
          merge-multiple: true
      - name: Download artifacts
        uses: actions/download-artifact@v4
        with:
-         pattern: FRABBITOS-update*
+         pattern: TongNianOS-update*
          merge-multiple: true
      - name: get date
        run: echo "DATE=$(date +'%Y%m%d')" >> $GITHUB_ENV
@@ -516,7 +516,7 @@ jobs:
        uses: ncipollo/release-action@v1
        with:
          tag: nightly-${{ env.DATE }}
-         artifacts: FRABBITOS-*
+         artifacts: TongNianOS-*
          allowUpdates: true
          makeLatest: true
          prerelease: true
@@ -591,12 +591,12 @@ jobs:
       - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: FRABBITOS-image*
+          pattern: TongNianOS-image*
           merge-multiple: true
       - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
-          pattern: FRABBITOS-update*
+          pattern: TongNianOS-update*
           merge-multiple: true
       - name: get date
         run: echo "DATE=$(date +'%Y%m%d')" >> $GITHUB_ENV
@@ -619,13 +619,13 @@ jobs:
       - name: Generate release body
         run: |
           envsubst < .github/release-body.md > release-body.md
-      # download-artifact merge-multiple flattens tree — assets end up as ./FRABBITOS-* not ./target/FRABBITOS-*
+      # download-artifact merge-multiple flattens tree — assets end up as ./TongNianOS-* not ./target/TongNianOS-*
       - name: release official
         uses: ncipollo/release-action@v1
         with:
           tag: ${{ env.DATE }}
           commit: ${{ github.sha }}
-          artifacts: FRABBITOS-*,target/FRABBITOS-*
+          artifacts: TongNianOS-*,target/TongNianOS-*
           allowUpdates: false
           makeLatest: true
           token: ${{ steps.app-token.outputs.token }}
