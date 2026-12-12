@@ -808,7 +808,13 @@ class Builder:
         return open("/proc/loadavg", "r").readline().split()
 
     def getMemory(self):
-        return dict((i.split()[0].rstrip(':'),int(i.split()[1])) for i in open("/proc/meminfo", "r").readlines())
+        meminfo = dict((i.split()[0].rstrip(':'),int(i.split()[1])) for i in open("/proc/meminfo", "r").readlines())
+        # WSL1 and kernels before 3.14 do not expose MemAvailable.
+        if "MemAvailable" not in meminfo:
+            meminfo["MemAvailable"] = max(0, meminfo["MemFree"] + meminfo.get("Buffers", 0) +
+                                          meminfo.get("Cached", 0) + meminfo.get("SReclaimable", 0) -
+                                          meminfo.get("Shmem", 0))
+        return meminfo
 
     def getTerminalSize(self, signum = None, frame = None):
         h, w, hp, wp = struct.unpack('HHHH',
