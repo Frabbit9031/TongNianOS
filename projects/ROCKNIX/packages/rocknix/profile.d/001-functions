@@ -13,10 +13,10 @@ J_CONF="${J_DIR}/configs/system.cfg"
 J_CONF_LOCK="/tmp/.system.cfg.lock"
 ES_CONF="/storage/.emulationstation/es_settings.cfg"
 
-FRABBIT_BOOT_STAGE_FILE="/tmp/.frabbit_boot_stage"
-FRABBIT_BOOT_DONE_FILE="/tmp/.frabbit_boot_done"
+TONGNIAN_BOOT_STAGE_FILE="/tmp/.tongnian_boot_stage"
+TONGNIAN_BOOT_DONE_FILE="/tmp/.tongnian_boot_done"
 
-# FrabbitOS boot progress: advance the splash bar + stage label.
+# TongNianOS boot progress: advance the splash bar + stage label.
 # Logs to a file (never the console/screen) and only redraws during boot,
 # before the user interface takes over the framebuffer. Safe no-op otherwise.
 function boot_progress() {
@@ -24,16 +24,16 @@ function boot_progress() {
   echo "$(date) boot: ==> ${msg}" >>/var/log/boot.log 2>/dev/null
 
   [ -e "/dev/fb0" ] || return 0
-  [ ! -e "${FRABBIT_BOOT_DONE_FILE}" ] || return 0
+  [ ! -e "${TONGNIAN_BOOT_DONE_FILE}" ] || return 0
   command -v rocknix-splash >/dev/null 2>&1 || return 0
 
   local n=0
-  if [ -f "${FRABBIT_BOOT_STAGE_FILE}" ]; then
-    n=$(cat "${FRABBIT_BOOT_STAGE_FILE}" 2>/dev/null)
+  if [ -f "${TONGNIAN_BOOT_STAGE_FILE}" ]; then
+    n=$(cat "${TONGNIAN_BOOT_STAGE_FILE}" 2>/dev/null)
     case "${n}" in ''|*[!0-9]*) n=0 ;; esac
   fi
   n=$((n + 1))
-  echo "${n}" > "${FRABBIT_BOOT_STAGE_FILE}" 2>/dev/null
+  echo "${n}" > "${TONGNIAN_BOOT_STAGE_FILE}" 2>/dev/null
 
   local pct=$(( n * 100 / 28 ))
   [ "${pct}" -gt 95 ] && pct=95

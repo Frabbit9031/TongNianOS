@@ -410,7 +410,7 @@ if [ "${DEVICE_MANGOHUD_SUPPORT}" == "true" ]; then
   fi
 fi
 
-### FrabbitOS: 所有模拟器统一跑在 sway(Wayland) 下（与 1202/AURKNIX 一致）
+### TongNianOS: 所有模拟器统一跑在 sway(Wayland) 下（与 1202/AURKNIX 一致）
 FB_XDG=/var/run/0-runtime-dir
 export XDG_RUNTIME_DIR=${FB_XDG}
 export WLR_BACKENDS=drm,libinput
@@ -515,7 +515,7 @@ then
   fi
 fi
 
-### FrabbitOS: 关闭 sway，把 DRM 还给前端
+### TongNianOS: 关闭 sway，把 DRM 还给前端
 kill ${FB_SWAY_PID} 2>/dev/null
 wait ${FB_SWAY_PID} 2>/dev/null
 sleep 1

@@ -1,10 +1,10 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 ROCKNIX (https://github.com/ROCKNIX)
-# Copyright (C) 2026 FrabbitOS (https://github.com/Frabbit9031/FrabbitOS)
+# Copyright (C) 2026 TongNianOS (https://github.com/Frabbit9031/TongNianOS)
 
 # restore_emmc.sh
-# FrabbitOS eMMC Restore Script
+# TongNianOS eMMC Restore Script
 # This script restores a raw .img file (created by backup_emmc.sh) to the eMMC.
 
 set -e
@@ -14,7 +14,7 @@ log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG_FILE"
 }
 
-log "=== FrabbitOS eMMC Restore Script started ==="
+log "=== TongNianOS eMMC Restore Script started ==="
 
 # ==========================================
 # Set up Display Variables
@@ -49,7 +49,7 @@ cleanup_on_error() {
 
 trap cleanup_on_error ERR
 
-log "=== FrabbitOS eMMC Restore Script ==="
+log "=== TongNianOS eMMC Restore Script ==="
 
 BACKUP_DIR="/storage/roms/emmc_bak"
 BACKUP_FILE="$BACKUP_DIR/emmc_backup.img"

@@ -86,7 +86,7 @@ open(sys.argv[2], 'w').write(xml)
 
   # MOD_TOOLS scripts are installed by emulators; drop gamelist entries when absent.
   if [ "${DEVICE}" = "S905" ]; then
-    remove_gamelist_game "MOD_TOOLS/Install FRABBITOS to EMMC.sh"
+    remove_gamelist_game "MOD_TOOLS/Install TongNianOS to EMMC.sh"
     remove_gamelist_game "MOD_TOOLS/Backup EMMC.sh"
     remove_gamelist_game "MOD_TOOLS/Restore EMMC.sh"
   fi

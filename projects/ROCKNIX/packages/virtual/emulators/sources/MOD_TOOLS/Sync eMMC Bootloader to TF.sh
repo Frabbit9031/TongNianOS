@@ -2,10 +2,10 @@
 
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 ROCKNIX (https://github.com/ROCKNIX)
-# Copyright (C) 2026 FrabbitOS (https://github.com/Frabbit9031/FrabbitOS)
+# Copyright (C) 2026 TongNianOS (https://github.com/Frabbit9031/TongNianOS)
 #
 # 将设备内置存储（eMMC）上的原厂 bootloader 和引导资源同步到 TF 卡的 /flash 分区。
-# 自动识别 eMMC 上的原厂固件分区（支持常见原厂布局），同时保留 FrabbitOS 选定的 DTB。
+# 自动识别 eMMC 上的原厂固件分区（支持常见原厂布局），同时保留 TongNianOS 选定的 DTB。
 # 使用 --dry-run 可只检查磁盘并列出资源，不实际写入。
 
 set -euo pipefail
@@ -195,7 +195,7 @@ main() {
       "$(blkid -s PARTLABEL -o value "${EMMC_DISK}p1")"
   fi
 
-  log "=== FrabbitOS: 从 eMMC 同步原厂 Bootloader ==="
+  log "=== TongNianOS: 从 eMMC 同步原厂 Bootloader ==="
   log "TF 卡: ${TF_DISK}; /flash: ${FLASH_PART}; 首分区: ${first}"
   log "eMMC: ${EMMC_DISK}; 原厂分区: ${ORIG_PART} (LABEL=${label})"
   log "写入范围: 扇区 ${IDBLOADER_SKIP}..$((FIT_SEEK + FIT_COUNT - 1))"

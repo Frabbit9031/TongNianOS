@@ -411,9 +411,9 @@
     <game>
         <path>./MOD_TOOLS/Offline Upgrade.sh</path>
         <name>离线升级</name>
-        <desc>准备离线系统 OTA 更新。将 FrabbitOS 更新包 .tar 放到独立分区的 /storage/roms/.update/ 后，运行本工具配置启动重定向。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <desc>准备离线系统 OTA 更新。将 TongNianOS 更新包 .tar 放到独立分区的 /storage/roms/.update/ 后，运行本工具配置启动重定向。</desc>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2026</releasedate>
         <genre>工具</genre>
@@ -424,8 +424,8 @@
         <path>./MOD_TOOLS/FIX PortMaster Controller.sh</path>
         <name>修复 PortMaster 手柄</name>
         <desc>确保 PortMaster mapper 脚本具有可执行权限，以便手柄映射与 gamecontrollerdb 生成正常工作。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>工具</genre>
@@ -436,8 +436,8 @@
         <path>./MOD_TOOLS/Generate SDL GameControllerDB.sh</path>
         <name>生成 SDL 手柄数据库</name>
         <desc>根据当前连接的手柄重新生成 SDL 游戏控制器数据库，供模拟器与 PortMaster 使用。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>工具</genre>
@@ -448,8 +448,8 @@
         <path>./MOD_TOOLS/Bezels Installer.sh</path>
         <name>边框安装器</name>
         <desc>下载并安装支持的分辨率边框到 /storage/roms/bezels。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>工具</genre>
@@ -460,8 +460,8 @@
         <path>./MOD_TOOLS/Reset Drastic Cfg.sh</path>
         <name>重置 Drastic 配置</name>
         <desc>重置 Drastic 任天堂 DS 模拟器配置，并按当前手柄重新映射按键。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>工具</genre>
@@ -472,8 +472,8 @@
         <path>./MOD_TOOLS/Reset YabaSanshiro Input.sh</path>
         <name>重置 YabaSanshiro 按键</name>
         <desc>运行 YabaSanshiro 土星模拟器按键设置，为当前手柄重新映射控制。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>工具</genre>
@@ -484,8 +484,8 @@
         <path>./MOD_TOOLS/FixShutdown.sh</path>
         <name>修复关机</name>
         <desc>为 RK3566 设备应用关机修复，解决无法正常关机的问题。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2026</releasedate>
         <genre>工具</genre>
@@ -495,9 +495,9 @@
     <game>
         <path>./MOD_TOOLS/Sync eMMC Bootloader to TF.sh</path>
         <name>同步 eMMC 引导到 TF 卡</name>
-        <desc>将机内 eMMC 上的原厂引导程序（idbloader + U-Boot FIT）复制到 TF 卡，并将 EmuELEC 分区中的启动资源（*.dtb、*.bmp、*.png）复制到 FrabbitOS /flash 分区。适用于从 SD 卡启动、机内仍保留 EmuELEC 的 RK3562 掌机。将强制覆盖已有文件。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <desc>将机内 eMMC 上的原厂引导程序（idbloader + U-Boot FIT）复制到 TF 卡，并将 EmuELEC 分区中的启动资源（*.dtb、*.bmp、*.png）复制到 TongNianOS /flash 分区。适用于从 SD 卡启动、机内仍保留 EmuELEC 的 RK3562 掌机。将强制覆盖已有文件。</desc>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2026</releasedate>
         <genre>工具</genre>
@@ -505,11 +505,11 @@
         <image>./images/install-rocknix.svg</image>
     </game>
     <game>
-        <path>./MOD_TOOLS/Install FRABBITOS to EMMC.sh</path>
-        <name>安装 FrabbitOS 到 eMMC</name>
-        <desc>将当前运行的 FrabbitOS 系统从 SD 卡克隆到机内 eMMC。将重新分区并清空 eMMC。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <path>./MOD_TOOLS/Install TongNianOS to EMMC.sh</path>
+        <name>安装 TongNianOS 到 eMMC</name>
+        <desc>将当前运行的 TongNianOS 系统从 SD 卡克隆到机内 eMMC。将重新分区并清空 eMMC。</desc>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>工具</genre>
@@ -519,9 +519,9 @@
     <game>
         <path>./MOD_TOOLS/Backup EMMC.sh</path>
         <name>备份 eMMC</name>
-        <desc>将机内 eMMC 上的 FrabbitOS 分区备份为镜像文件，保存到可移动存储。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <desc>将机内 eMMC 上的 TongNianOS 分区备份为镜像文件，保存到可移动存储。</desc>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>工具</genre>
@@ -531,9 +531,9 @@
     <game>
         <path>./MOD_TOOLS/Restore EMMC.sh</path>
         <name>恢复 eMMC</name>
-        <desc>从可移动存储上的备份镜像恢复机内 eMMC 的 FrabbitOS 分区。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <desc>从可移动存储上的备份镜像恢复机内 eMMC 的 TongNianOS 分区。</desc>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>工具</genre>
@@ -544,8 +544,8 @@
         <path>./MOD_TOOLS/Toggle Power Button.sh</path>
         <name>切换电源键</name>
         <desc>通过 systemd logind 设置，切换电源键触发休眠或关机。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>工具</genre>
@@ -556,8 +556,8 @@
         <path>./MOD_TOOLS/Start Baidu Sync.sh</path>
         <name>启动百度同步</name>
         <desc>在 Commander 中启动百度网盘同步客户端，管理设备上的云存储。</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>工具</genre>

@@ -1,12 +1,12 @@
 [![Latest Version](https://img.shields.io/github/release/Frabbit9031/TongNianOS.svg?color=5998FF&label=latest%20version&style=flat-square)](https://github.com/Frabbit9031/TongNianOS/releases/latest) [![Activity](https://img.shields.io/github/commit-activity/m/Frabbit9031/TongNianOS?color=5998FF&style=flat-square)](https://github.com/Frabbit9031/TongNianOS/commits) [![Pull Requests](https://img.shields.io/github/issues-pr-closed/Frabbit9031/TongNianOS?color=5998FF&style=flat-square)](https://github.com/Frabbit9031/TongNianOS/pulls)
 #
-**FrabbitOS** is a personal Linux distribution for handheld gaming devices, based on **ROCKNIX**. Images and updates for this project are published from this repository’s [Releases](https://github.com/Frabbit9031/TongNianOS/releases).
+**TongNianOS** is a personal Linux distribution for handheld gaming devices, based on **ROCKNIX**. Images and updates for this project are published from this repository’s [Releases](https://github.com/Frabbit9031/TongNianOS/releases).
 
 ## Licenses
-FrabbitOS is made up of many open-source components. Components are provided under their respective licenses. This distribution includes components licensed for non-commercial use only. See the [**Licenses** section of the repository README](https://github.com/Frabbit9031/TongNianOS/blob/next/README.md#licenses).
+TongNianOS is made up of many open-source components. Components are provided under their respective licenses. This distribution includes components licensed for non-commercial use only. See the [**Licenses** section of the repository README](https://github.com/Frabbit9031/TongNianOS/blob/next/README.md#licenses).
 
 ## Installation
-* Download the latest **FrabbitOS** image from this project on GitHub.
+* Download the latest **TongNianOS** image from this project on GitHub.
 * Decompress the image.
 * Write the image to an SDCARD using an imaging tool. Common imaging tools include [Balena Etcher](https://www.balena.io/etcher/), [Raspberry Pi Imager](https://www.raspberrypi.com/software/), and [Win32 Disk Imager](https://sourceforge.net/projects/win32diskimager/). If you're skilled with the command line, dd works fine too.
 
@@ -25,7 +25,7 @@ FrabbitOS is made up of many open-source components. Components are provided und
 ## Upgrading
 * Download and install the update online via the System Settings menu.
 * If you are unable to update online
-* Download the latest **FrabbitOS** update from GitHub
+* Download the latest **TongNianOS** update from GitHub
 * Copy the update to your device over the network to your device's update share.
 * Reboot the device, and the update will begin automatically.
 
@@ -40,7 +40,7 @@ FrabbitOS is made up of many open-source components. Components are provided und
 
 ## Documentation
 
-### FrabbitOS
+### TongNianOS
 * [Repository README](https://github.com/Frabbit9031/TongNianOS/blob/next/README.md)
 * [User manuals](https://github.com/Frabbit9031/TongNianOS/tree/next/documentation/user_man)
 * [Device-specific documentation](https://github.com/Frabbit9031/TongNianOS/tree/next/documentation/PER_DEVICE_DOCUMENTATION)

@@ -1,0 +1,17 @@
+#!/bin/sh
+# 首启给任意门前端注入"接电视走 HDMI"补丁（幂等：已注入则直接退出）。
+# 只改 frontend_boot.py，不动 app/ 目录，避免触发前端 SHA256 清单校验。
+FB=/storage/.config/r50x-frontend/frontend_boot.py
+TOOL=/storage/.config/hdmi-fix/patch_frontend.py
+LOG=/storage/.config/hdmi-fix/patch.log
+
+[ -f "$FB" ] || exit 0
+[ -f "$TOOL" ] || exit 0
+grep -q 'R50X_HDMI_DISPLAY_FIX' "$FB" 2>/dev/null && exit 0
+grep -q 'def select_output_connector' "$FB" 2>/dev/null && exit 0
+command -v python3 >/dev/null 2>&1 || exit 0
+
+mkdir -p /storage/.config/hdmi-fix
+[ -f "$FB.bak-hdmi" ] || cp -f "$FB" "$FB.bak-hdmi" 2>/dev/null
+python3 "$TOOL" "$FB" >>"$LOG" 2>&1
+exit 0

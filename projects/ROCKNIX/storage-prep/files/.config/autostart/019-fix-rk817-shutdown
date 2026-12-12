@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Copyright (C) 2026 FrabbitOS (https://github.com/Frabbit9031/FrabbitOS)
+# Copyright (C) 2026 TongNianOS (https://github.com/Frabbit9031/TongNianOS)
 #
 # 开机清零 RK817 的 POWER_EN_SAVE 寄存器（0x99/0xa4），
 # 防止关机后插入充电器自动开机（Xifan NGP45H / RK3562）。

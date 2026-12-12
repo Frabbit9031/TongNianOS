@@ -14,17 +14,17 @@
   GIT_REPO="TongNianOS"
 
 # Name of the Distro to build (full name, without special characters)
-# Name of the Distro, used internally (partition labels and legacy naming).
-# The system itself stays FrabbitOS; only the shipped file names change.
-  DISTRONAME="FRABBITOS"
+# Internal distribution name, also used as the boot partition label.
+# Fresh official images use TONGNIANOS throughout the installation chain.
+# Image filenames and all user-facing names use TongNianOS.
+  DISTRONAME="TONGNIANOS"
 
 # Prefix for image / OTA package filenames only (product name on the release page).
   DISTRO_IMAGE_PREFIX="TongNianOS"
 
 # Hostname shown in the shell prompt (root@<hostname>) and on the network.
-# Decoupled from DISTRONAME so the prompt displays FrabbitOS while image
-# filenames use TongNianOS and partition labels keep the FRABBITOS convention.
-  DISTRO_HOSTNAME="FrabbitOS"
+# The image prefix, hostname and partition label now share the TongNianOS brand.
+  DISTRO_HOSTNAME="TongNianOS"
 
 # Name of the OS to build (full name, lower case, without special characters)
   OSNAME="rocknix"
@@ -201,14 +201,14 @@
   SYSTEM_PART_START=32768
 
 # Size of storage partition, in MB. Must be >=32
-# FrabbitOS: 预置童年任意门前端（解压后约 201 MB），首启后会扩展到整卡容量。
+# TongNianOS: 预置童年任意门前端（解压后约 201 MB），首启后会扩展到整卡容量。
   STORAGE_SIZE=512
 
 # Default supported get handlers (archive, git, file etc.)
   GET_HANDLER_SUPPORT="${GET_HANDLER_SUPPORT:-archive git file}"
 
 # Partition labels for USB/SD installation media
-  DISTRO_BOOTLABEL="FRABBITOS"
+  DISTRO_BOOTLABEL="TONGNIANOS"
   DISTRO_DISKLABEL="STORAGE"
 
 # Settings package name - blank if not required

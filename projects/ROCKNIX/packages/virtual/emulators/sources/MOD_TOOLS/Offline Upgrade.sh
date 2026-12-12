@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 ROCKNIX (https://github.com/ROCKNIX)
-# Copyright (C) 2026 FrabbitOS (https://github.com/Frabbit9031/FrabbitOS)
+# Copyright (C) 2026 TongNianOS (https://github.com/Frabbit9031/TongNianOS)
 # Prepare offline OTA: user places *.tar under /storage/roms/.update/,
 # this script writes /storage/.update/redirect_part for initramfs.
 
@@ -117,7 +117,7 @@ prepare_redirect() {
   return 0
 }
 
-echo "=== FrabbitOS Offline Upgrade ==="
+echo "=== TongNianOS Offline Upgrade ==="
 
 show_image "preparing-upgrade.png"
 

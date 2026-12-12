@@ -383,7 +383,8 @@ function configure_hotkeys() {
             cat <<EOF >>${RETROARCH_CONFIG}
 input_bind_hold = "${input_select_btn}"
 input_exit_emulator_btn = "${input_start_btn}"
-input_fps_toggle_btn = "${input_y_btn}"
+input_fps_toggle_btn = "${input_b_btn}"
+input_screenshot_btn = "${input_y_btn}"
 input_menu_toggle_btn = "${input_x_btn}"
 input_save_state_btn = "${input_r_btn}"
 input_load_state_btn = "${input_l_btn}"

@@ -95,6 +95,12 @@ if [ "$CORE" = "drastic_adv-sa" ]; then
 	export LD_LIBRARY_PATH=/storage/.config/drastic/lib
 fi
 
+# 中文界面：Drastic 按 LC_ALL / LC_MESSAGES / LANG 选择 resources/lang/chinese_cn
+if grep -q "system.language=zh_CN" /storage/.config/system/configs/system.cfg 2>/dev/null; then
+  export LANG=zh_CN.UTF-8
+  export LC_ALL=zh_CN.UTF-8
+fi
+
 gptokeyb -k "drastic" -c "drastic.gptk" --killsignal 15&
 ./drastic "$1"
 kill -9 $(pidof gptokeyb)

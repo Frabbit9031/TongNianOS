@@ -100,7 +100,7 @@ elif [ "$(cat /storage/mod.done 2>/dev/null)" != "$QUIRK_DEVICE" ]; then
 fi
 
 # Boot splash progress is complete; the UI is about to take the framebuffer.
-touch /tmp/.frabbit_boot_done 2>/dev/null
+touch /tmp/.tongnian_boot_done 2>/dev/null
 
 ### Lock is a prerequisite for emustation
 rm /var/lock/start.games 2>&1 >>${BOOTLOG}

@@ -24,7 +24,7 @@ verify() {
     restore
   fi
 
-  # FrabbitOS: DISABLED rsync reset of /storage/.config.
+  # TongNianOS: DISABLED rsync reset of /storage/.config.
   # Upstream chksysconfig was overwriting user settings (ssh.enabled,
   # system.language, system.hostname) on every boot whenever retroarch
   # configs were missing. We keep the binary-corruption restore above

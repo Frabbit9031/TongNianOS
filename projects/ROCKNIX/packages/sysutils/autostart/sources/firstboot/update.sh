@@ -9,8 +9,8 @@ RACFG="/storage/.config/retroarch/retroarch.cfg"
 
 UPDATE_MODE="$1"
 
-# FrabbitOS install-progress helper (drives the boot splash bar + label)
-function frabbit_install_progress() {
+# TongNianOS install-progress helper (drives the boot splash bar + label)
+function tongnian_install_progress() {
   command -v rocknix-splash >/dev/null 2>&1 || return 0
   rocknix-splash --progress "${1}" --label "${2}" >/dev/null 2>&1 || true
 }
@@ -41,16 +41,16 @@ function Test_Button_B(){
 
 function Set_system() {
     SYSCFG="/storage/.config/system/configs/system.cfg"
-    # FrabbitOS: 只在首次安装时初始化 hostname，已存在则保留用户设置
+    # TongNianOS: 只在首次安装时初始化 hostname，已存在则保留用户设置
     if ! grep -q "^system.hostname=" ${SYSCFG} 2>/dev/null; then
         sed -i -e '/^$/a\system.hostname\='"${1}"'' ${SYSCFG}
     fi
-    # FrabbitOS: 不再强制删除 display_mode（用户的 HDMI 设置会被重置）
+    # TongNianOS: 不再强制删除 display_mode（用户的 HDMI 设置会被重置）
     # sed -i -e '/system\.display_mode_hdmi\=/d' ${SYSCFG}
     # sed -i -e '/system\.display_mode\=/d' ${SYSCFG}
 
     if [ "$UPDATE_MODE" != "device_change" ]; then
-        # FrabbitOS: 所有用户设置都保留，不再强制重置
+        # TongNianOS: 所有用户设置都保留，不再强制重置
         # sed -i -e '/audio.volume\=/c\audio.volume\=60' ${SYSCFG}
         # sed -i -e '/rotate.root.password\=/c\rotate.root.password\=0' ${SYSCFG}
         # sed -i -e '/samba.enabled\=/c\samba.enabled\=0' ${SYSCFG}
@@ -129,8 +129,8 @@ function Set_ra_ext() {
 	sed -i -e '/input_save_state_btn\ \=/c\input_save_state_btn\ \=\ \"'${mapped_leftshoulder}'\"' ${RACFG}
 	sed -i -e '/input_state_slot_increase_btn\ \=/c\input_state_slot_increase_btn\ \=\ \"'${mapped_dpup}'\"' ${RACFG}
 	sed -i -e '/input_state_slot_decrease_btn\ \=/c\input_state_slot_decrease_btn\ \=\ \"'${mapped_dpdown}'\"' ${RACFG}
-	sed -i -e '/input_screenshot_btn\ \=/c\input_screenshot_btn\ \=\ \"'${mapped_b}'\"' ${RACFG}
-	sed -i -e '/input_fps_toggle_btn\ \=/c\input_fps_toggle_btn\ \=\ \"'${mapped_y}'\"' ${RACFG}
+	sed -i -e '/input_screenshot_btn\ \=/c\input_screenshot_btn\ \=\ \"'${mapped_y}'\"' ${RACFG}
+	sed -i -e '/input_fps_toggle_btn\ \=/c\input_fps_toggle_btn\ \=\ \"'${mapped_b}'\"' ${RACFG}
 	sed -i -e '/menu_scale_factor\ \=/c\menu_scale_factor\ \=\ \"'${1}'\"' ${RACFG}
 	sed -i -e '/menu_widget_scale_factor\ \=/c\menu_widget_scale_factor\ \=\ \"'${2}'\"' ${RACFG}
 	if grep -qE '^[[:space:]]*video_gpu_screenshot[[:space:]]*=' ${RACFG}; then
@@ -180,10 +180,10 @@ function Setup_drastic_cheat() {
 }
 
 
-# FrabbitOS: drive install progress with the boot splash (real steps, no static image).
-frabbit_install_progress 5 "Installing game dependencies..."
+# TongNianOS: drive install progress with the boot splash (real steps, no static image).
+tongnian_install_progress 5 "Installing game dependencies..."
 
-frabbit_install_progress 10 "Installing JDK..."
+tongnian_install_progress 10 "Installing JDK..."
 if [ ! -e "/roms/bios/jdk" ]; then
   echo "Installing JDK." >>/var/log/boot.log
   unzip -oq /usr/share/java/jdk.zip -d /roms/bios &>/dev/null
@@ -192,7 +192,7 @@ fi
 ln -sf /roms/bios/jdk /storage/jdk
 
 # User manuals (PDF shipped in squashfs) -> persistent roms path for ebook reader
-frabbit_install_progress 25 "Installing user manuals..."
+tongnian_install_progress 25 "Installing user manuals..."
 DOC_PDF_SRC="/usr/share/misc/doc/rocknix-user-man"
 if [ -d "${DOC_PDF_SRC}" ] && compgen -G "${DOC_PDF_SRC}"/*.pdf >/dev/null 2>&1; then
   echo "Installing user manual PDFs to /roms/ebook." >>/var/log/boot.log
@@ -200,7 +200,7 @@ if [ -d "${DOC_PDF_SRC}" ] && compgen -G "${DOC_PDF_SRC}"/*.pdf >/dev/null 2>&1;
   cp -f "${DOC_PDF_SRC}"/*.pdf /roms/ebook/
 fi
 
-frabbit_install_progress 40 "Copying bezels..."
+tongnian_install_progress 40 "Copying bezels..."
 if [ ! -e "/storage/bezels" ]; then
   echo "Copy bezels." >>/var/log/boot.log
   mkdir -p /storage/bezels
@@ -208,7 +208,7 @@ if [ ! -e "/storage/bezels" ]; then
 fi
 
 # 处理 ppsspp 字体软链接
-frabbit_install_progress 55 "Configuring emulator fonts..."
+tongnian_install_progress 55 "Configuring emulator fonts..."
 PPSSPP_FONTS="/storage/.config/ppsspp/assets"
 if [ -d "$PPSSPP_FONTS" ]; then
   for font in Roboto_Condensed-Bold.ttf Roboto_Condensed-Italic.ttf Roboto_Condensed-Light.ttf Roboto_Condensed-Regular.ttf; do
@@ -217,10 +217,10 @@ if [ -d "$PPSSPP_FONTS" ]; then
   done
 fi
 
-frabbit_install_progress 65 "Extracting game data..."
+tongnian_install_progress 65 "Extracting game data..."
 unzip -oq /usr/share/misc/datas.zip -d /storage
 
-frabbit_install_progress 80 "Configuring system modules..."
+tongnian_install_progress 80 "Configuring system modules..."
 if [ "$UPDATE_MODE" != "device_change" ] && { [ "$HW_DEVICE" = "RK3566" ] || [ "$HW_DEVICE" = "RK356X" ]; } && [ -f "/usr/config/modules/MOD_TOOLS/FixShutdown.sh" ]; then
   bash "/usr/config/modules/MOD_TOOLS/FixShutdown.sh"
 fi
@@ -229,7 +229,7 @@ if [ -f "/usr/config/modules/MOD_TOOLS/Reset Drastic Cfg.sh" ]; then
   bash "/usr/config/modules/MOD_TOOLS/Reset Drastic Cfg.sh"
 fi
 
-frabbit_install_progress 100 "Installation complete..."
+tongnian_install_progress 100 "Installation complete..."
 
 event_type="EV_KEY"
 event_btn_a="BTN_EAST"
@@ -252,7 +252,7 @@ else
 fi
 
 if [ "$UPDATE_MODE" != "device_change" ]; then
-    # FrabbitOS: 如果用户已经选过语言（system.cfg 里有 system.language 条目），不再等待
+    # TongNianOS: 如果用户已经选过语言（system.cfg 里有 system.language 条目），不再等待
     # 用 BusyBox 兼容的 sed 写法（grep -P 不被 BusyBox 支持）
     ALREADY_SET=0
     if grep -q "^system\.language=" /storage/.config/system/configs/system.cfg 2>/dev/null; then
@@ -266,8 +266,8 @@ if [ "$UPDATE_MODE" != "device_change" ]; then
             sed -i -e '/system\.timezone\=/c system\.timezone\=Asia/Shanghai' /storage/.config/system/configs/system.cfg
             sync
         else
-            echo -e "No input device. Default to \033[32mSimple Chinese (FrabbitOS default)\033[0m" >/dev/tty0
-            # FrabbitOS: 默认中文，方便国内用户
+            echo -e "No input device. Default to \033[32mSimple Chinese (TongNianOS default)\033[0m" >/dev/tty0
+            # TongNianOS: 默认中文，方便国内用户
             sed -i -e '/system\.language\=/c system\.language\=zh_CN' /storage/.config/system/configs/system.cfg
             sed -i -e '/system\.timezone\=/c system\.timezone\=Asia/Shanghai' /storage/.config/system/configs/system.cfg
             sync
@@ -296,8 +296,8 @@ if [ "$UPDATE_MODE" != "device_change" ]; then
            fi
            time_end=$(date --date=`date +'%H:%M:%S'` +%s) && let "time_time=${time_end} - ${time_start}"
            if [ $time_time -ge 59 ]; then
-             # FrabbitOS: 超时默认中文（之前是 English，坑死国内用户）
-             echo -e "Timeout $event_dev. Default to \033[32mSimple Chinese\033[0m (FrabbitOS default)" >/dev/tty0
+             # TongNianOS: 超时默认中文（之前是 English，坑死国内用户）
+             echo -e "Timeout $event_dev. Default to \033[32mSimple Chinese\033[0m (TongNianOS default)" >/dev/tty0
              sed -i -e '/system\.language\=/c system\.language\=zh_CN' /storage/.config/system/configs/system.cfg
              sed -i -e '/system\.timezone\=/c system\.timezone\=Asia/Shanghai' /storage/.config/system/configs/system.cfg
              break
@@ -664,7 +664,7 @@ case "${QUIRK_DEVICE}" in
         Set_system "RG35XX-Pro"
     ;;
 # 3326设备
-# Frabbit
+# TongNian
     "Xifan MyMini")
         echo "${QUIRK_DEVICE}"
         Set_system "MyMini"
@@ -975,7 +975,7 @@ case "${QUIRK_DEVICE}" in
 # 兜底
     *)
         echo "${QUIRK_DEVICE}"
-        Set_system "FrabbitOS"
+        Set_system "TongNianOS"
     ;;
 esac
 

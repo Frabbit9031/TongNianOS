@@ -5,60 +5,60 @@ diff --git a/main.c b/main.c
  #include "svg_parser.h"
  #include "svg_renderer.h"
  #include "dt_rotation.h"
-+#include "frabbit_font.h"
++#include "tongnian_font.h"
  
  /*
-  * SVG path data for the FrabbitOS logo
+  * SVG path data for the TongNianOS logo
 @@ -66,10 +67,187 @@
  
  #define NUM_PATHS (sizeof(svg_paths) / sizeof(svg_paths[0]))
  
 +
-+/* FrabbitOS boot progress rendering (bar + percentage + stage label).
++/* TongNianOS boot progress rendering (bar + percentage + stage label).
 + * Colors are 0xRRGGBB; the framebuffer is double-buffered and flushed once. */
 +
-+/* The logo artwork occupies y in [71.7, 428.3] of the 1284x500 SVG canvas. */
-+#define FRAB_LOGO_BASE_W   1284.0f
-+#define FRAB_LOGO_BASE_H   500.0f
-+#define FRAB_LOGO_MIN_Y    71.7f
-+#define FRAB_GAP_LABEL     22
-+#define FRAB_LABEL_ROOM    52   /* label gap + one line of text height */
++/* The logo artwork occupies y in [72.0, 465.4] of the 1284x500 SVG canvas. */
++#define TONGNIAN_LOGO_BASE_W   1284.0f
++#define TONGNIAN_LOGO_BASE_H   500.0f
++#define TONGNIAN_LOGO_MIN_Y    71.7f
++#define TONGNIAN_GAP_LABEL     22
++#define TONGNIAN_LABEL_ROOM    52   /* label gap + one line of text height */
 +
-+static int frab_bar_height(DisplayInfo *info) {
++static int tongnian_bar_height(DisplayInfo *info) {
 +    int h = (int)(info->screen_height / 43.0f);
 +    return h < 14 ? 14 : h;
 +}
 +
-+static int frab_bar_width(DisplayInfo *info) {
++static int tongnian_bar_width(DisplayInfo *info) {
 +    int w = (int)(info->screen_width * 0.55f);
 +    return w < 200 ? 200 : w;
 +}
 +
-+static int frab_bar_top(DisplayInfo *info) {
-+    float scale = (float)info->svg_width / FRAB_LOGO_BASE_W;
-+    return (int)(info->y_offset + FRAB_LOGO_BASE_H * scale +
++static int tongnian_bar_top(DisplayInfo *info) {
++    float scale = (float)info->svg_width / TONGNIAN_LOGO_BASE_W;
++    return (int)(info->y_offset + TONGNIAN_LOGO_BASE_H * scale +
 +                 info->screen_height * 0.06f);
 +}
 +
-+static int frab_label_top(DisplayInfo *info) {
-+    return frab_bar_top(info) + frab_bar_height(info) + FRAB_GAP_LABEL;
++static int tongnian_label_top(DisplayInfo *info) {
++    return tongnian_bar_top(info) + tongnian_bar_height(info) + TONGNIAN_GAP_LABEL;
 +}
 +
 +/* Shift the logo so the whole logo+bar+label block is vertically centered.
 + * Must run before the logo is rendered (it changes y_offset). */
-+static void frab_center_layout(DisplayInfo *info) {
-+    float scale = (float)info->svg_width / FRAB_LOGO_BASE_W;
++static void tongnian_center_layout(DisplayInfo *info) {
++    float scale = (float)info->svg_width / TONGNIAN_LOGO_BASE_W;
 +    if (scale <= 0.0f) return;
 +    int sh = (int)info->screen_height;
-+    float block_h = (FRAB_LOGO_BASE_H - FRAB_LOGO_MIN_Y) * scale +
-+                    sh * 0.06f + frab_bar_height(info) + FRAB_LABEL_ROOM;
++    float block_h = (TONGNIAN_LOGO_BASE_H - TONGNIAN_LOGO_MIN_Y) * scale +
++                    sh * 0.06f + tongnian_bar_height(info) + TONGNIAN_LABEL_ROOM;
 +    float block_top = (sh - block_h) / 2.0f;
-+    int y = (int)(block_top - FRAB_LOGO_MIN_Y * scale);
++    int y = (int)(block_top - TONGNIAN_LOGO_MIN_Y * scale);
 +    if (y < 0) y = 0;
 +    info->y_offset = (uint32_t)y;
 +}
 +
-+static uint32_t frab_lerp_color(uint32_t c1, uint32_t c2, int t, int max) {
++static uint32_t tongnian_lerp_color(uint32_t c1, uint32_t c2, int t, int max) {
 +    if (max <= 0 || t <= 0) return c1;
 +    if (t >= max) return c2;
 +    uint8_t r1 = (uint8_t)((c1 >> 16) & 0xFF);
@@ -74,24 +74,24 @@ diff --git a/main.c b/main.c
 +}
 +
 +/* quarter-circle corner inset lookup for radius 9 */
-+static const int frab_round_inset[9] = { 9, 6, 5, 4, 3, 2, 1, 1, 0 };
++static const int tongnian_round_inset[9] = { 9, 6, 5, 4, 3, 2, 1, 1, 0 };
 +
-+static void frab_fill_round_rect(Framebuffer *fb, int x, int y, int w, int h,
++static void tongnian_fill_round_rect(Framebuffer *fb, int x, int y, int w, int h,
 +                                 int r, uint32_t color) {
 +    if (r > h / 2) r = h / 2;
 +    if (r > 9) r = 9;
 +    for (int j = 0; j < h; j++) {
 +        int inset = 0;
 +        if (r > 0) {
-+            if (j < r) inset = frab_round_inset[j];
-+            else if (j >= h - r) inset = frab_round_inset[h - 1 - j];
++            if (j < r) inset = tongnian_round_inset[j];
++            else if (j >= h - r) inset = tongnian_round_inset[h - 1 - j];
 +        }
 +        for (int i = inset; i < w - inset; i++)
 +            set_pixel(fb, (uint32_t)(x + i), (uint32_t)(y + j), color);
 +    }
 +}
 +
-+static int frab_text_width(const char *text) {
++static int tongnian_text_width(const char *text) {
 +    int w = 0;
 +    for (const unsigned char *p = (const unsigned char *)text; *p; p++) {
 +        unsigned char c = *p;
@@ -101,7 +101,7 @@ diff --git a/main.c b/main.c
 +    return w > 0 ? w - 1 : 0;
 +}
 +
-+static void frab_draw_text(Framebuffer *fb, int x, int y, const char *text,
++static void tongnian_draw_text(Framebuffer *fb, int x, int y, const char *text,
 +                           uint32_t color) {
 +    int cx = x;
 +    for (const unsigned char *p = (const unsigned char *)text; *p; p++) {
@@ -123,29 +123,29 @@ diff --git a/main.c b/main.c
 +    }
 +}
 +
-+static void frab_draw_progress(Framebuffer *fb, DisplayInfo *info, int pct,
++static void tongnian_draw_progress(Framebuffer *fb, DisplayInfo *info, int pct,
 +                               const char *label) {
 +    int sw = (int)info->screen_width;
-+    int bar_w = frab_bar_width(info);
-+    int bar_h = frab_bar_height(info);
++    int bar_w = tongnian_bar_width(info);
++    int bar_h = tongnian_bar_height(info);
 +    int bx = (sw - bar_w) / 2;
-+    int by = frab_bar_top(info);
++    int by = tongnian_bar_top(info);
 +
 +    if (pct > 100) pct = 100;
 +
 +    if (pct >= 0) {
 +        /* track */
-+        frab_fill_round_rect(fb, bx, by, bar_w, bar_h, 9, 0x323236);
++        tongnian_fill_round_rect(fb, bx, by, bar_w, bar_h, 9, 0x323236);
 +        /* fill: orange -> pink gradient, left corners rounded, right edge straight */
 +        int fill_w = (bar_w * pct) / 100;
 +        if (fill_w > 0) {
 +            int fr = (fill_w >= bar_h) ? 9 : 0;
 +            for (int j = 0; j < bar_h; j++) {
-+                uint32_t c = frab_lerp_color(0xFB923C, 0xF472B6, j, bar_h - 1);
++                uint32_t c = tongnian_lerp_color(0xFB923C, 0xF472B6, j, bar_h - 1);
 +                int inset = 0;
 +                if (fr > 0) {
-+                    if (j < fr) inset = frab_round_inset[j];
-+                    else if (j >= bar_h - fr) inset = frab_round_inset[bar_h - 1 - j];
++                    if (j < fr) inset = tongnian_round_inset[j];
++                    else if (j >= bar_h - fr) inset = tongnian_round_inset[bar_h - 1 - j];
 +                }
 +                for (int i = inset; i < fill_w; i++)
 +                    set_pixel(fb, (uint32_t)(bx + i), (uint32_t)(by + j), c);
@@ -154,8 +154,8 @@ diff --git a/main.c b/main.c
 +        /* border */
 +        for (int j = 0; j < bar_h; j++) {
 +            int inset = 0;
-+            if (j < 9) inset = frab_round_inset[j];
-+            else if (j >= bar_h - 9) inset = frab_round_inset[bar_h - 1 - j];
++            if (j < 9) inset = tongnian_round_inset[j];
++            else if (j >= bar_h - 9) inset = tongnian_round_inset[bar_h - 1 - j];
 +            set_pixel(fb, (uint32_t)(bx + inset), (uint32_t)(by + j), 0x787880);
 +            set_pixel(fb, (uint32_t)(bx + bar_w - 1 - inset), (uint32_t)(by + j), 0x787880);
 +        }
@@ -168,14 +168,14 @@ diff --git a/main.c b/main.c
 +        snprintf(pbuf, sizeof(pbuf), "%d%%", pct);
 +        int ty = by + (bar_h - FONT_MAX_HEIGHT) / 2;
 +        if (ty < 0) ty = 0;
-+        frab_draw_text(fb, bx + bar_w + 18, ty, pbuf, 0xE5E7EB);
++        tongnian_draw_text(fb, bx + bar_w + 18, ty, pbuf, 0xE5E7EB);
 +    }
 +
 +    if (label && *label) {
-+        int lw = frab_text_width(label);
++        int lw = tongnian_text_width(label);
 +        int lx = (sw - lw) / 2;
 +        if (lx < 0) lx = 0;
-+        frab_draw_text(fb, lx, frab_label_top(info), label, 0xE5E7EB);
++        tongnian_draw_text(fb, lx, tongnian_label_top(info), label, 0xE5E7EB);
 +    }
 +}
 +
@@ -202,10 +202,10 @@ diff --git a/main.c b/main.c
          return 1;
      }
  
-+    // FrabbitOS: center logo + progress bar + label as one block
++    // TongNianOS: center logo + progress bar + label as one block
 +    // (only for upright orientation; rotated panels keep the default)
 +    if ((progress >= 0 || label) && rotation == 0) {
-+        frab_center_layout(display_info);
++        tongnian_center_layout(display_info);
 +    }
 +
      // Clear screen to black
@@ -215,25 +215,25 @@ diff --git a/main.c b/main.c
          free_svg_path(svg);
      }
  
-+    // FrabbitOS: draw progress bar + stage label if requested
++    // TongNianOS: draw progress bar + stage label if requested
 +    if (progress >= 0 || label) {
-+        frab_draw_progress(fb, display_info, progress, label);
++        tongnian_draw_progress(fb, display_info, progress, label);
 +    }
 +
      // Flush changes to the framebuffer
      fb_flush(fb);
  
-diff --git a/frabbit_font.h b/frabbit_font.h
+diff --git a/tongnian_font.h b/tongnian_font.h
 new file mode 100644
 --- /dev/null
-+++ b/frabbit_font.h
++++ b/tongnian_font.h
 @@ -0,0 +1,2231 @@
-+/* Auto-generated bitmap alpha font (FrabbitOS boot splash).
++/* Auto-generated bitmap alpha font (TongNianOS boot splash).
 + * ASCII glyphs 32..126, 8-bit alpha coverage, rendered from Segoe UI.
 + * Index lookup tables are keyed by (code - FONT_GLYPH_FIRST).
 + */
-+#ifndef FRABBIT_FONT_H
-+#define FRABBIT_FONT_H
++#ifndef TONGNIAN_FONT_H
++#define TONGNIAN_FONT_H
 +#include <stdint.h>
 +static const int FONT_GLYPH_FIRST = 32;
 +static const int FONT_GLYPH_LAST = 126;

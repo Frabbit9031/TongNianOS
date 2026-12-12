@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Unpack S905 image, touch zh_CN on the FrabbitOS (/flash) partition, recompress.
+# Unpack S905 image, touch zh_CN on the TongNianOS (/flash) partition, recompress.
 set -euo pipefail
 
 src="${1:?usage: prepare-s905-zh-cn-img.sh input.img.gz}"

@@ -298,7 +298,7 @@ update_flash_kernel() {
   return 0
 }
 
-echo "=== FrabbitOS Offline Upgrade (Ports) ==="
+echo "=== TongNianOS Offline Upgrade (Ports) ==="
 
 show_image "preparing-upgrade.png"
 

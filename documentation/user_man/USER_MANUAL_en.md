@@ -1,6 +1,6 @@
-# FrabbitOS — User manual (English)
+# TongNianOS — User manual (English)
 
-This manual is for users of **FrabbitOS**. It explains how this fork differs from upstream **ROCKNIX**: **additional emulators**, **extra supported devices**, **standalone emulator tweaks**, and the **optional first-boot storage layout that reserves space for a later exFAT “GAMES” partition**.
+This manual is for users of **TongNianOS**. It explains how this fork differs from upstream **ROCKNIX**: **additional emulators**, **extra supported devices**, **standalone emulator tweaks**, and the **optional first-boot storage layout that reserves space for a later exFAT “GAMES” partition**.
 
 General ROCKNIX usage (Wi‑Fi, Bluetooth, RetroArch, EmulationStation, etc.) is still documented by the upstream project and community; **fork OTA / offline upgrades** are in **§10**. Other fork-specific topics follow below.**Before flashing**, check the device list in **§3** and obtain the latest build from the sources listed in **§1** (GitHub Releases).
 
@@ -198,9 +198,9 @@ These live under **`MOD_TOOLS`** in ES along with miscellaneous utilities.**They
 
 Source mirror: [`projects/ROCKNIX/packages/virtual/emulators/sources/MOD_TOOLS/`](projects/ROCKNIX/packages/virtual/emulators/sources/MOD_TOOLS/)
 
-### 8.1 `Install FRABBITOS to EMMC.sh` — clone TF ⇒ eMMC (often RK3326 clones)
+### 8.1 `Install TongNianOS to EMMC.sh` — clone TF ⇒ eMMC (often RK3326 clones)
 
-Copies FrabbitOS FAT/boot stack from presumed **`/dev/mmcblk1`** (microSD) to **`/dev/mmcblk0`** (eMMC) with UUID juggling so you may **remove µSD afterward**. Absolutely confirm block nodes on your SKU; unplugging mid-run bricks storage.
+Copies TongNianOS FAT/boot stack from presumed **`/dev/mmcblk1`** (microSD) to **`/dev/mmcblk0`** (eMMC) with UUID juggling so you may **remove µSD afterward**. Absolutely confirm block nodes on your SKU; unplugging mid-run bricks storage.
 
 ### 8.2 `Reset Drastic Cfg.sh`
 
@@ -239,7 +239,7 @@ For **offline** upgrades (no reliable GitHub access, or you prefer downloading o
 ### 10.1 When to use offline mode
 
 - No stable network to GitHub;
-- You already fetched a matching OTA from [**FrabbitOS Releases**](https://github.com/Frabbit9031/TongNianOS/releases);
+- You already fetched a matching OTA from [**TongNianOS Releases**](https://github.com/Frabbit9031/TongNianOS/releases);
 - **`/storage` is tight** and you want the large `.tar` on the **games partition** backing **`/storage/roms`**.
 
 ### 10.2 Prepare files
@@ -267,7 +267,7 @@ For **offline** upgrades (no reliable GitHub access, or you prefer downloading o
 
 | Item | Notes |
 |------|-------|
-| [**FrabbitOS releases**](https://github.com/Frabbit9031/TongNianOS/releases) | Firmware downloads |
+| [**TongNianOS releases**](https://github.com/Frabbit9031/TongNianOS/releases) | Firmware downloads |
 | Repo root **`README.md`** | High-level changelog |
 | **`USER_MANUAL_cn.md`** / **`USER_MANUAL_en.md`** | This handbook (Zh / EN) |
 | **`J2ME_USER_MANUAL_*.md`** | J2ME hotkeys/bindings |
@@ -275,4 +275,4 @@ For **offline** upgrades (no reliable GitHub access, or you prefer downloading o
 | **`DRASTIC_USER_MANUAL_*.md`** | `layout.json` geometry guide |
 | **`/roms/ebook/*.pdf`** | Bundled **`/usr/share/misc/doc/rocknix-user-man`** PDF snapshots may be copied here on first-boot (`documentation/user_man/` Markdown remains canonical for developers) |
 
-Contribution welcome via Issues/PR against **FrabbitOS**.
+Contribution welcome via Issues/PR against **TongNianOS**.

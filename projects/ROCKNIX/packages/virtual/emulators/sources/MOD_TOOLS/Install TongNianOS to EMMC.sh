@@ -1,11 +1,11 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 ROCKNIX (https://github.com/ROCKNIX)
-# Copyright (C) 2026 FrabbitOS (https://github.com/Frabbit9031/FrabbitOS)
+# Copyright (C) 2026 TongNianOS (https://github.com/Frabbit9031/TongNianOS)
 
 # install_to_emmc.sh
-# FrabbitOS eMMC Installation Script (Clone from TF to eMMC)
-# This script copies U-boot and the FrabbitOS FAT32 partition to the eMMC,
+# TongNianOS eMMC Installation Script (Clone from TF to eMMC)
+# This script copies U-boot and the TongNianOS FAT32 partition to the eMMC,
 # regenerates the UUIDs to avoid conflicts, and creates a fresh STORAGE partition.
 
 set -e
@@ -45,7 +45,7 @@ cleanup_on_error() {
 confirm_install_to_emmc() {
     show_image "install_prompt.png"
     echo "============================================="
-    echo "WARNING: Installing FrabbitOS to eMMC will erase all existing data on eMMC."
+    echo "WARNING: Installing TongNianOS to eMMC will erase all existing data on eMMC."
     echo "Please confirm that you have already backed up anything important from eMMC."
     echo "Press A to continue, or press B to return."
     echo "============================================="
@@ -105,7 +105,7 @@ confirm_install_to_emmc() {
 
 trap cleanup_on_error ERR
 
-echo "=== FrabbitOS eMMC Installation Script ==="
+echo "=== TongNianOS eMMC Installation Script ==="
 
 SRC_DISK="/dev/mmcblk1" # TF Card
 DST_DISK="/dev/mmcblk0" # eMMC
@@ -120,7 +120,7 @@ if [ ! -b "$SRC_DISK" ] || [ ! -b "$DST_DISK" ]; then
     exit 1
 fi
 
-if [ "${FRABBITOS_AUTO_INSTALL:-0}" = "1" ]; then
+if [ "${TONGNIANOS_AUTO_INSTALL:-0}" = "1" ]; then
     echo "AUTO_INSTALL: skipping confirmation."
 elif ! confirm_install_to_emmc; then
     trap - ERR
@@ -133,12 +133,12 @@ show_image "installing.png"
 echo "Source (TF Card): $SRC_DISK"
 echo "Destination (eMMC): $DST_DISK"
 
-# 2. 获取源盘 (TF卡) FrabbitOS 分区的结束扇区
+# 2. 获取源盘 (TF卡) TongNianOS 分区的结束扇区
 P1_START_SECTOR=$(cat /sys/block/$(basename $SRC_DISK)/$(basename $SRC_DISK)p1/start)
 P1_SIZE_SECTORS=$(cat /sys/block/$(basename $SRC_DISK)/$(basename $SRC_DISK)p1/size)
 P1_END=$((P1_START_SECTOR + P1_SIZE_SECTORS))
 
-echo "Partition 1 (FrabbitOS) ends at sector $P1_END on source disk."
+echo "Partition 1 (TongNianOS) ends at sector $P1_END on source disk."
 
 # 计算需要复制的总量 (包含 MB 为单位的大小)
 # 加上 1MB (2048个扇区) 作为安全余量
@@ -152,7 +152,7 @@ if [ "$EMMC_SIZE_MB" -lt "$REQUIRED_MB" ]; then
     exit 1
 fi
 
-echo "Step 1: Cloning Bootloader and FrabbitOS partition (${DD_COUNT} MB)..."
+echo "Step 1: Cloning Bootloader and TongNianOS partition (${DD_COUNT} MB)..."
 # 克隆 MBR 分区表, U-boot 和 整个 FAT32 启动分区
 dd if=$SRC_DISK of=$DST_DISK bs=1M count=$DD_COUNT
 sync
@@ -183,7 +183,7 @@ echo "Step 2: Modifying UUIDs and Disk Signature to prevent conflicts..."
 # 防止 TF 卡和 eMMC 的 MBR ID 完全一样导致 Linux 挂载冲突
 dd if=/dev/urandom of=$DST_DISK bs=1 seek=440 count=4 conv=notrunc
 
-# (2) 随机化 eMMC 上的 FrabbitOS 分区 (FAT32) 的 UUID / Volume ID
+# (2) 随机化 eMMC 上的 TongNianOS 分区 (FAT32) 的 UUID / Volume ID
 echo "Generating new UUID for ${DST_DISK}p1..."
 set +e
 fatlabel -r -i ${DST_DISK}p1
@@ -296,13 +296,13 @@ trap - ERR
 
 echo "============================================="
 echo "Installation complete!"
-echo "FrabbitOS and bootloader have been installed to eMMC."
+echo "TongNianOS and bootloader have been installed to eMMC."
 echo "The FAT32 and EXT4 partitions on eMMC now have unique UUIDs."
 echo "Please power off, remove the TF card, and turn on the device to boot from eMMC."
 echo "============================================="
 
 show_image "success.png"
-if [ "${FRABBITOS_AUTO_INSTALL:-0}" = "1" ]; then
+if [ "${TONGNIANOS_AUTO_INSTALL:-0}" = "1" ]; then
     # 产线模式：展示完成画面后自动关机，提示操作员拔卡
     sync
     sleep 20

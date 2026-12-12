@@ -2,7 +2,7 @@
 
 英文版请参阅 [`FLASH_USER_MANUAL_en.md`](FLASH_USER_MANUAL_en.md)。
 
-本说明介绍如何在 FrabbitOS 中运行 **Adobe Flash（`.swf`）** 游戏。当前由独立程序 **`ruffle-sa`**（前端 **`sdl2test-rocknix`**）提供，在 **RK3326** 机型镜像中可用。
+本说明介绍如何在 TongNianOS 中运行 **Adobe Flash（`.swf`）** 游戏。当前由独立程序 **`ruffle-sa`**（前端 **`sdl2test-rocknix`**）提供，在 **RK3326** 机型镜像中可用。
 
 ---
 

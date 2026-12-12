@@ -1,11 +1,11 @@
-﻿# FrabbitOS 用户手册（中文）
+﻿# TongNianOS 用户手册（中文）
 
 英文版请参阅 [`USER_MANUAL_en.md`](USER_MANUAL_en.md)。
 
 ## 快速上手
 
 1. **确认机型与 SoC**：对照 §3 机型表，确定你的设备属于 RK3326 / RK3562 / RK3566-Generic / RK3566-Specific / S905 中的哪一个
-2. **下载镜像**：从 [FrabbitOS Releases](https://github.com/Frabbit9031/TongNianOS/releases) 下载对应机型的 `.img.gz`（文件名里带 SoC 后缀，如 `*RK3562.img.gz`）
+2. **下载镜像**：从 [TongNianOS Releases](https://github.com/Frabbit9031/TongNianOS/releases) 下载对应机型的 `.img.gz`（文件名里带 SoC 后缀，如 `*RK3562.img.gz`）
 3. **写入 TF 卡**：用 balenaEtcher / Rufus / Win32 Disk Imager 等工具将镜像写入 TF 卡（≥ 8 GB）
 4. **（可选）预留 exFAT 游戏分区**：若要为 Windows/macOS 预留独立的 exFAT 游戏分区，在 FAT 启动分区根目录新建空文件 `resize_storage_32G`（按需改数字）；跳过此步即按常规方式单分区自动扩容
 5. **首次开机**：插入设备后首次开机等待约 30 秒（自动扩容 + 首次安装依赖），系统会自动重启一次，之后进入 EmulationStation
@@ -29,15 +29,15 @@
 
 与 **ROCKNIX 主线**相关且非本改版特有的问题，请通过你通常使用的 ROCKNIX 支持渠道或社区寻求说明。
 
-## 1.1 FrabbitOS 专属亮点
+## 1.1 TongNianOS 专属亮点
 
 > 以下均为**本改版独立实现或深度定制**的功能（基于上游源码修改，保留上游版权合规），主线与原厂固件均未提供。
 
 ### 🎨 专属定制的开机画面与实时进度条系统
 
 改了底层 `rocknix-splash` 程序源码，提交了 **两个自定义 patch**：
-- `001-frabbitos-logo.patch`：**22 个手绘 SVG 路径**组成的彩色 FrabbitOS 字母 + 兔子头 logo（替代原厂单色静态图）
-- `002-frabbitos-progress.patch`：**完整的进度条子系统**——圆角矩形轨道、橙粉渐变填充、百分比显示、自定义 bitmap 字体，支持 `--progress N --label "text"` 参数
+- `001-tongnianos-logo.patch`：**17 组 SVG 路径**组成的红蓝 TongNianOS 字标 + 游戏手柄 Logo（替代原厂单色静态图）
+- `002-tongnianos-progress.patch`：**完整的进度条子系统**——圆角矩形轨道、橙粉渐变填充、百分比显示、自定义 bitmap 字体，支持 `--progress N --label "text"` 参数
 
 首次开机时，进度条会**跟着真实的 8 个安装阶段走**（从 5% 到 100%，每一步对应 JDK 解压、bezels 复制、datas.zip 解包等真实后台动作），而非静态 Logo。
 
@@ -53,11 +53,11 @@
 - `Buildroot` 预置空 `retroarch.cfg`，修复 `chksysconfig` 的 rsync 覆盖用户配置 bug
 - 修复 `firstboot` 的 `grep -P` BusyBox 不兼容问题（改成 `grep -q`）
 
-### 🛠️ 纯 FrabbitOS 品牌的设备管理工具集（MOD_TOOLS）
+### 🛠️ 纯 TongNianOS 品牌的设备管理工具集（MOD_TOOLS）
 
 重写并统一了 13 个设备管理脚本：
 - `Sync eMMC Bootloader to TF.sh`：用户可见提示全部改成中文通用表述，函数名从 `factory_system` 泛化为 `original_system_name`
-- 补齐所有脚本的 **GPL-2.0-or-later SPDX 许可证头** 与 FrabbitOS 版权声明
+- 补齐所有脚本的 **GPL-2.0-or-later SPDX 许可证头** 与 TongNianOS 版权声明
 - 清理原厂残留 `.bak` 备份文件与品牌标识
 - 同步更新到 EmulationStation 的 MOD_TOOLS 分类，首次开机自动复制到设备
 
@@ -70,7 +70,7 @@
 ### ⚖️ 合规透明的开源承诺
 
 - 所有修改**保留上游 GPL 版权声明**（ROCKNIX / Batocera / LibreELEC）
-- 品牌全量替换：抹去 AURKNIX/稀范/Xifan 等第三方品牌标识，仅保留 FrabbitOS
+- 品牌全量替换：抹去 AURKNIX/稀范/Xifan 等第三方品牌标识，仅保留 TongNianOS
 - 源码完全公开，所有 commit 可追溯
 
 > 本项目维护者：[Frabbit9031](https://github.com/Frabbit9031) | 欢迎提交 Issue 与 Pull Request
@@ -286,11 +286,11 @@ RK3326 等平台上**山寨／克隆机型批次多**，即便名称与 §3 列�
 
 源码目录（便于核对行为）：[`projects/ROCKNIX/packages/virtual/emulators/sources/MOD_TOOLS/`](projects/ROCKNIX/packages/virtual/emulators/sources/MOD_TOOLS/)
 
-### 9.1 `Install FRABBITOS to EMMC.sh`：TF 克隆到 eMMC，无卡启动
+### 9.1 `Install TongNianOS to EMMC.sh`：TF 克隆到 eMMC，无卡启动
 
 适用于 **RK3326** 等平台、**板载 eMMC 且当前从 TF（SD）启动**的克隆机型（例如 **GameConsole** 系列 **R36S** 等一批带 eMMC 的机型）。
 
-- **作用**：从 **TF 卡**（脚本中假定块设备 **`/dev/mmcblk1`**）把 **引导与 FrabbitOS FAT 分区**等内容克隆到 **eMMC**（**`/dev/mmcblk0`**），并处理分区 UUID 与签名以避免与 TF 冲突，在 eMMC 上生成可用的 **storage** 分区思路与主线「装到内置」一类流程一致（具体分区布局以脚本与日志为准）。
+- **作用**：从 **TF 卡**（脚本中假定块设备 **`/dev/mmcblk1`**）把 **引导与 TongNianOS FAT 分区**等内容克隆到 **eMMC**（**`/dev/mmcblk0`**），并处理分区 UUID 与签名以避免与 TF 冲突，在 eMMC 上生成可用的 **storage** 分区思路与主线「装到内置」一类流程一致（具体分区布局以脚本与日志为准）。
 - **结果**：成功后通常可 **拔掉 TF 卡、仅从 eMMC 启动**。
 - **注意**：必须先确认机器上 **`mmcblk0`／`mmcblk1` 与你的实际 TF、eMMC 对应关系**，错误选盘会破坏数据；操作时需 **接入电源**，过程中 **不要断电**。若你的硬件块设备命名不同，不要随意运行，需改用适配脚本或自制修改。
 
@@ -353,7 +353,7 @@ RK3326 等平台上**山寨／克隆机型批次多**，即便名称与 §3 列�
 ### 11.1 适用场景
 
 - 设备不能稳定访问 GitHub；
-- 已在 PC 上从 [**FrabbitOS Releases**](https://github.com/Frabbit9031/TongNianOS/releases)下载好与本机 **SoC／架构／日期** 匹配的 OTA 包；
+- 已在 PC 上从 [**TongNianOS Releases**](https://github.com/Frabbit9031/TongNianOS/releases)下载好与本机 **SoC／架构／日期** 匹配的 OTA 包；
 - **`/storage` 空间紧张**，希望把大包放在 **外置游戏分区**（`/storage/roms` 所在独立分区）。
 
 ### 11.2 准备文件
@@ -381,7 +381,7 @@ RK3326 等平台上**山寨／克隆机型批次多**，即便名称与 §3 列�
 
 | 文档／入口 | 内容 |
 |------------|------|
-| [**FrabbitOS Releases**](https://github.com/Frabbit9031/TongNianOS/releases) | **最新预编译镜像**（GitHub） |
+| [**TongNianOS Releases**](https://github.com/Frabbit9031/TongNianOS/releases) | **最新预编译镜像**（GitHub） |
 | [README.md](README.md) | Fork 简介、额外模拟器与机型表格、上游链接 |
 | [USER_MANUAL_cn.md](USER_MANUAL_cn.md) | 本文（中文）：用户面向总览与本改版特有功能 |
 | [USER_MANUAL_en.md](USER_MANUAL_en.md) | 英文手册（内容对应） |

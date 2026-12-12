@@ -31,14 +31,14 @@ PKG_CMAKE_OPTS_TARGET+=" -DROCKNIX=1 \
                          -DUSE_SYSTEM_PUGIXML=1"
 
 post_unpack() {
-  # FrabbitOS branding: use sed instead of patch to tolerate upstream code drift
+  # TongNianOS branding: use sed instead of patch to tolerate upstream code drift
   find ${PKG_BUILD}/es-app/src -type f \( -name "*.cpp" -o -name "*.h" \) 2>/dev/null | while read f; do
-    sed -i 's/"ROCKNIX"/"FrabbitOS"/g; s/"rocknix"/"frabbitos"/g' "$f" 2>/dev/null || true
-    sed -i 's/ROCKNIX-Emulationstation/FrabbitOS-Emulationstation/g' "$f" 2>/dev/null || true
-    sed -i 's/ENABLE ROCKNIX SCREENSHOT/ENABLE FrabbitOS SCREENSHOT/g' "$f" 2>/dev/null || true
-    sed -i 's/BATOCERA SPLASH IMAGE/FrabbitOS SPLASH IMAGE/g' "$f" 2>/dev/null || true
+    sed -i 's/"ROCKNIX"/"TongNianOS"/g; s/"rocknix"/"tongnianos"/g' "$f" 2>/dev/null || true
+    sed -i 's/ROCKNIX-Emulationstation/TongNianOS-Emulationstation/g' "$f" 2>/dev/null || true
+    sed -i 's/ENABLE ROCKNIX SCREENSHOT/ENABLE TongNianOS SCREENSHOT/g' "$f" 2>/dev/null || true
+    sed -i 's/BATOCERA SPLASH IMAGE/TongNianOS SPLASH IMAGE/g' "$f" 2>/dev/null || true
     # 上游 emulationstation-next 来自 AURKNIX，主菜单底部会硬编码显示其品牌。
-    sed -i 's/AURKNIX/FrabbitOS/g; s/Aurknix/FrabbitOS/g; s/aurknix/frabbitos/g' "$f" 2>/dev/null || true
+    sed -i 's/AURKNIX/TongNianOS/g; s/Aurknix/TongNianOS/g; s/aurknix/tongnianos/g' "$f" 2>/dev/null || true
   done
 }
 

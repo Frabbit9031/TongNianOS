@@ -42,6 +42,7 @@ while true; do
     if [ -n "$STATE" ]; then
       log "hdmi $STATE -> $CURRENT"
       /usr/lib/autostart/quirks/bin/hdmi-speaker >/dev/null 2>&1 || true
+      /bin/sh /storage/.config/tym-audio-fix.sh >/dev/null 2>&1 || true
     fi
     STATE="$CURRENT"
     ATTEMPT=0

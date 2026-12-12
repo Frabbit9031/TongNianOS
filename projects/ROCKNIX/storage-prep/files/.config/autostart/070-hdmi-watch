@@ -1,0 +1,5 @@
+#!/bin/sh
+# 开机挂上 HDMI 热插拔监控（脚本内部自带单实例与后台化，重复启动无副作用）
+[ -f /storage/.config/tym-hdmi-watch.sh ] || exit 0
+/bin/sh /storage/.config/tym-hdmi-watch.sh >/dev/null 2>&1 &
+exit 0

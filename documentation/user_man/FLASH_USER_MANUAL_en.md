@@ -2,7 +2,7 @@
 
 Chinese edition: **`FLASH_USER_MANUAL_cn.md`**.
 
-This guide explains how to run **Adobe Flash (`.swf`)** games on the FrabbitOS. They are served by the standalone **`ruffle-sa`** package (binary **`sdl2test-rocknix`**) on **RK3326** images.
+This guide explains how to run **Adobe Flash (`.swf`)** games on the TongNianOS. They are served by the standalone **`ruffle-sa`** package (binary **`sdl2test-rocknix`**) on **RK3326** images.
 
 ---
 

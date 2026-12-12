@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
-# Copyright (C) 2026 FrabbitOS (https://github.com/Frabbit9031/FrabbitOS)
+# Copyright (C) 2026 TongNianOS (https://github.com/Frabbit9031/TongNianOS)
 #
 # 产线自动安装：从 SD 卡启动且 /flash 存在 AUTOINSTALL_TO_EMMC 标记时，
 # 自动把当前 SD 卡系统克隆到 eMMC，完成后关机并提示拔卡。
@@ -20,7 +20,7 @@ esac
 
 [ -b /dev/mmcblk0 ] || { echo "$(date): no eMMC block device, skip." >>"${LOG}"; exit 0; }
 
-INSTALLER="/storage/.config/modules/MOD_TOOLS/Install FRABBITOS to EMMC.sh"
+INSTALLER="/storage/.config/modules/MOD_TOOLS/Install TongNianOS to EMMC.sh"
 [ -f "${INSTALLER}" ] || exit 0
 
 {
@@ -28,7 +28,7 @@ INSTALLER="/storage/.config/modules/MOD_TOOLS/Install FRABBITOS to EMMC.sh"
   echo "boot=${BOOT_SRC}"
 } >>"${LOG}" 2>&1
 
-if FRABBITOS_AUTO_INSTALL=1 /bin/bash "${INSTALLER}" >>"${LOG}" 2>&1; then
+if TONGNIANOS_AUTO_INSTALL=1 /bin/bash "${INSTALLER}" >>"${LOG}" 2>&1; then
   echo "=== auto install done $(date) ===" >>"${LOG}" 2>&1
   sync
   systemctl poweroff || poweroff -f

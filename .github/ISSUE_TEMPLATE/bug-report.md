@@ -19,7 +19,7 @@ Steps to reproduce the behavior:
 3. See error
 
 ### Information
- - FrabbitOS Version: [e.g. 20240517]
+ - TongNianOS Version: [e.g. 20240517]
  - Hardware Platform: [e.g. Powkiddy RGB20SX]
 
 ### Log file

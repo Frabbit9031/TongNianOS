@@ -3136,7 +3136,7 @@ index cc3d16959..baf52a57c 100644
 +    }
 +
 +    y = 10;
-+    sprintf(buf, "Rel "NDS_VER", from %s", "FrabbitOS");
++    sprintf(buf, "Rel "NDS_VER", from %s", "TongNianOS");
 +    draw_info(nds.menu.drastic.main, buf, 10, y / div, nds.menu.c1, 0);
 +#if 0
 +    if (draw_shot) {

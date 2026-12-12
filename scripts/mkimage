@@ -25,7 +25,7 @@ DISK_BASENAME="${TARGET_IMG}/${IMAGE_NAME}"
 if [ -n "${SUBDEVICE}" ]; then
   DISK_BASENAME="${DISK_BASENAME}-${SUBDEVICE}"
 fi
-case "${FRABBITOS_IMAGE_VARIANT}" in
+case "${TONGNIANOS_IMAGE_VARIANT}" in
   installer) DISK_BASENAME="${DISK_BASENAME}-EMMC-INSTALLER" ;;
   sd)        DISK_BASENAME="${DISK_BASENAME}-SD" ;;
 esac
@@ -129,7 +129,7 @@ sync
 # add resize mark
 mkdir "${IMG_TMP}/part2.fs"
 
-# FrabbitOS: 预置 /storage 内容（内置童年任意门前端）。
+# TongNianOS: 预置 /storage 内容（内置童年任意门前端）。
 STORAGE_PREP="${PROJECT_DIR}/${PROJECT}/storage-prep"
 if [ -d "${STORAGE_PREP}" ]; then
   echo "image: preloading storage content..."
@@ -145,6 +145,8 @@ if [ -d "${STORAGE_PREP}" ]; then
   fi
   mkdir -p "${IMG_TMP}/part2.fs/.config/r50x-frontend/data"
   chmod +x "${IMG_TMP}/part2.fs/.config/autostart/r50x-setup.sh" 2>/dev/null || true
+  # 自启执行器是直接执行 ${script}，必须保证预置自启项带可执行位
+  find "${IMG_TMP}/part2.fs/.config/autostart" -type f -exec chmod +x {} + 2>/dev/null || true
   chmod +x "${IMG_TMP}/part2.fs/.config/r50x-frontend/frontend_boot.py" 2>/dev/null || true
   find "${IMG_TMP}/part2.fs/.config/r50x-frontend" -name '*.sh' -exec chmod +x {} + 2>/dev/null || true
   chmod -R a+rX "${IMG_TMP}/part2.fs/.config/r50x-frontend" 2>/dev/null || true
@@ -307,7 +309,7 @@ elif [ "${BOOTLOADER}" = "u-boot" ]; then
   mcopy "${RELEASE_DIR}/target/SYSTEM.md5" ::/SYSTEM.md5 >"${SAVE_ERROR}" 2>&1 || show_error
 
   # Create resize marker for GAMES partition (10G storage, rest for GAMES)
-  # FrabbitOS RK3562：不使用 10G+GAMES 布局，SD/eMMC 首启统一整盘扩容。
+  # TongNianOS RK3562：不使用 10G+GAMES 布局，SD/eMMC 首启统一整盘扩容。
   if [ "${DEVICE}" != "RK356X" ] || [ "${SUBDEVICE}" != "RK3562" ]; then
     touch "${IMG_TMP}/resize_storage_10G"
     mcopy "${IMG_TMP}/resize_storage_10G" :: >"${SAVE_ERROR}" 2>&1 || show_error

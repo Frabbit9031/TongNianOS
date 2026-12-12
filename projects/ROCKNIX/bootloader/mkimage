@@ -139,6 +139,18 @@ mkimage_dtb() {
       else
         mcopy -s "${RELEASE_DIR}/3rdparty/bootloader/device_trees" ::
       fi
+      # TongNianOS: 西范 NGP45H 电视音频修复版设备树覆盖（HDMI 声卡由 sai1 改挂 sai2）
+      if [ "${DEVICE}" = "RK356X" ] && [ "${SUBDEVICE}" = "RK3562" ]; then
+        NGP45H_DTB_FIX="${PROJECT_DIR}/${PROJECT}/devices/RK356X/linux/dts/rockchip/rk3562-ngp45h.dtb.fixed"
+        if [ -f "${NGP45H_DTB_FIX}" ]; then
+          echo "image: overriding rk3562-ngp45h.dtb with HDMI audio fix..."
+          if mcopy -o "${NGP45H_DTB_FIX}" "::/device_trees/rk3562-ngp45h.dtb"; then
+            echo "image: rk3562-ngp45h.dtb updated"
+          else
+            echo "image: WARNING: failed to override rk3562-ngp45h.dtb"
+          fi
+        fi
+      fi
       ;;
     *)
       mcopy -s "${RELEASE_DIR}/3rdparty/bootloader/device_trees" ::
@@ -271,18 +283,18 @@ mkimage_rk3326s_dtb_select() {
   fi
 }
 
-# FrabbitOS 产线：在 RK3562 启动分区根放自动安装标记。
+# TongNianOS 产线：在 RK3562 启动分区根放自动安装标记。
 # SD 卡启动时由 /storage/.config/autostart/020-auto-install-emmc 触发克隆到 eMMC。
-mkimage_frabbit_autoinstall_marker() {
+mkimage_tongnian_autoinstall_marker() {
   if [ ! "${DEVICE}" = "RK356X" ] || [ ! "${SUBDEVICE}" = "RK3562" ]; then
     return 0
   fi
   # SD 直玩变体不放置该标记，避免插卡首启就克隆到 eMMC 并关机
-  if [ "${FRABBITOS_IMAGE_VARIANT}" = "sd" ]; then
+  if [ "${TONGNIANOS_IMAGE_VARIANT}" = "sd" ]; then
     echo "image: SD variant - skipping auto-install-to-eMMC marker"
     return 0
   fi
-  echo "FrabbitOS auto-install-to-eMMC marker (SD -> eMMC)" > "${IMG_TMP}/AUTOINSTALL_TO_EMMC"
+  echo "TongNianOS auto-install-to-eMMC marker (SD -> eMMC)" > "${IMG_TMP}/AUTOINSTALL_TO_EMMC"
   mcopy -o "${IMG_TMP}/AUTOINSTALL_TO_EMMC" ::
 }
 
@@ -290,5 +302,5 @@ mkimage_rk3326_dtb_select
 mkimage_rk3326s_dtb_select
 mkimage_rk3566_dtb_select
 mkimage_rk356x_dtb_select
-mkimage_frabbit_autoinstall_marker
+mkimage_tongnian_autoinstall_marker
 mkimage_all

@@ -412,9 +412,9 @@ and keyboard to modify settings.</desc>
     <game>
         <path>./MOD_TOOLS/Offline Upgrade.sh</path>
         <name>Offline Upgrade</name>
-        <desc>Prepare an offline system OTA update. Place the FrabbitOS update .tar file in /storage/roms/.update/ on a separate partition, then run this tool to configure the boot redirect.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <desc>Prepare an offline system OTA update. Place the TongNianOS update .tar file in /storage/roms/.update/ on a separate partition, then run this tool to configure the boot redirect.</desc>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2026</releasedate>
         <genre>Tool</genre>
@@ -425,8 +425,8 @@ and keyboard to modify settings.</desc>
         <path>./MOD_TOOLS/FIX PortMaster Controller.sh</path>
         <name>Fix PortMaster Controller</name>
         <desc>Ensure PortMaster mapper scripts are executable so controller mappings and gamecontrollerdb generation work correctly.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>Tool</genre>
@@ -437,8 +437,8 @@ and keyboard to modify settings.</desc>
         <path>./MOD_TOOLS/Generate SDL GameControllerDB.sh</path>
         <name>Generate SDL GameControllerDB</name>
         <desc>Regenerate the SDL game controller database from connected gamepads for use with emulators and PortMaster.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>Tool</genre>
@@ -449,8 +449,8 @@ and keyboard to modify settings.</desc>
         <path>./MOD_TOOLS/Bezels Installer.sh</path>
         <name>Bezels Installer</name>
         <desc>Download and install bezels for supported screen resolutions into /storage/roms/bezels.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>Tool</genre>
@@ -461,8 +461,8 @@ and keyboard to modify settings.</desc>
         <path>./MOD_TOOLS/Reset Drastic Cfg.sh</path>
         <name>Reset Drastic Cfg</name>
         <desc>Reset the Drastic Nintendo DS emulator configuration and remap controls from the current gamepad.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>Tool</genre>
@@ -473,8 +473,8 @@ and keyboard to modify settings.</desc>
         <path>./MOD_TOOLS/Reset YabaSanshiro Input.sh</path>
         <name>Reset YabaSanshiro Input</name>
         <desc>Run the YabaSanshiro Saturn emulator input setup to remap controls for the connected gamepad.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>Tool</genre>
@@ -485,8 +485,8 @@ and keyboard to modify settings.</desc>
         <path>./MOD_TOOLS/FixShutdown.sh</path>
         <name>Fix Shutdown</name>
         <desc>Apply shutdown fixes for RK3566 devices where power-off does not complete correctly.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2026</releasedate>
         <genre>Tool</genre>
@@ -496,9 +496,9 @@ and keyboard to modify settings.</desc>
     <game>
         <path>./MOD_TOOLS/Sync eMMC Bootloader to TF.sh</path>
         <name>Sync eMMC Bootloader to TF</name>
-        <desc>Copy stock eMMC bootloader (idbloader + U-Boot FIT) to the TF card and EmuELEC boot assets (*.dtb, *.bmp, *.png) to the FrabbitOS /flash partition. For RK3562 handhelds booting from SD while eMMC still has factory EmuELEC. Always overwrites in place.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <desc>Copy stock eMMC bootloader (idbloader + U-Boot FIT) to the TF card and EmuELEC boot assets (*.dtb, *.bmp, *.png) to the TongNianOS /flash partition. For RK3562 handhelds booting from SD while eMMC still has factory EmuELEC. Always overwrites in place.</desc>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2026</releasedate>
         <genre>Tool</genre>
@@ -506,11 +506,11 @@ and keyboard to modify settings.</desc>
         <image>./images/install-rocknix.svg</image>
     </game>
     <game>
-        <path>./MOD_TOOLS/Install FRABBITOS to EMMC.sh</path>
-        <name>Install FrabbitOS to EMMC</name>
-        <desc>Clone the running FrabbitOS system from the SD card to internal eMMC storage. This will repartition and wipe the eMMC.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <path>./MOD_TOOLS/Install TongNianOS to EMMC.sh</path>
+        <name>Install TongNianOS to EMMC</name>
+        <desc>Clone the running TongNianOS system from the SD card to internal eMMC storage. This will repartition and wipe the eMMC.</desc>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>Tool</genre>
@@ -520,9 +520,9 @@ and keyboard to modify settings.</desc>
     <game>
         <path>./MOD_TOOLS/Backup EMMC.sh</path>
         <name>Backup EMMC</name>
-        <desc>Back up the internal eMMC FrabbitOS partitions to image files on removable storage.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <desc>Back up the internal eMMC TongNianOS partitions to image files on removable storage.</desc>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>Tool</genre>
@@ -532,9 +532,9 @@ and keyboard to modify settings.</desc>
     <game>
         <path>./MOD_TOOLS/Restore EMMC.sh</path>
         <name>Restore EMMC</name>
-        <desc>Restore internal eMMC FrabbitOS partitions from backup images on removable storage.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <desc>Restore internal eMMC TongNianOS partitions from backup images on removable storage.</desc>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>Tool</genre>
@@ -545,8 +545,8 @@ and keyboard to modify settings.</desc>
         <path>./MOD_TOOLS/Toggle Power Button.sh</path>
         <name>Toggle Power Button</name>
         <desc>Toggle whether the power button triggers suspend or shutdown via systemd logind settings.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>Tool</genre>
@@ -557,8 +557,8 @@ and keyboard to modify settings.</desc>
         <path>./MOD_TOOLS/Start Baidu Sync.sh</path>
         <name>Start Baidu Sync</name>
         <desc>Launch the Baidu Netdisk sync client in Commander for managing cloud storage on your device.</desc>
-        <developer>FrabbitOS</developer>
-        <publisher>FrabbitOS</publisher>
+        <developer>TongNianOS</developer>
+        <publisher>TongNianOS</publisher>
         <rating>5.0</rating>
         <releasedate>2025</releasedate>
         <genre>Tool</genre>

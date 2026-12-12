@@ -1569,7 +1569,7 @@ makeinstall_target() {
     install_script "MOD_TOOLS/Sync eMMC Bootloader to TF.sh"
   fi
   if [ "${DEVICE}" != "S905" ]; then
-    install_script "MOD_TOOLS/Install FRABBITOS to EMMC.sh"
+    install_script "MOD_TOOLS/Install TongNianOS to EMMC.sh"
     install_script "MOD_TOOLS/Backup EMMC.sh"
     install_script "MOD_TOOLS/Restore EMMC.sh"
   fi

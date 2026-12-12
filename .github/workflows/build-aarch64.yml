@@ -1,4 +1,4 @@
-# Build dir: build.ROCKNIX-* matches config/path (DISTRO key), not DISTRONAME (FRABBITOS).
+# Build dir: build.ROCKNIX-* matches config/path (DISTRO key), not DISTRONAME (TONGNIANOS).
 name: Build aarch64
 
 on:

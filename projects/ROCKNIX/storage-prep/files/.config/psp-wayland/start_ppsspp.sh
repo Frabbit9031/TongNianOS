@@ -125,7 +125,7 @@ fi
 
 
 
-### FrabbitOS: 按 1202/1.8 的实测最佳值强制设置（每次启动都生效）
+### TongNianOS: 按 1202/1.8 的实测最佳值强制设置（每次启动都生效）
 # 新版 PPSSPP 界面语言同样固定中文（有 Language 行则替换，无则插入 [General] 段首）
 LANG_CONF="${CONF_DIR}/${PPSSPP_INI}"
 if [ -f "${LANG_CONF}" ]; then
@@ -145,6 +145,35 @@ if [ -f "${FB_CONF}" ]; then
   sed -i 's/^InflightFrames = .*/InflightFrames = 2/' "${FB_CONF}"
   sed -i 's/^ShowFPSCounter = .*/ShowFPSCounter = 2/' "${FB_CONF}"
 fi
+# 关闭“延迟纹理缓存”加速项：否则汉化/日文文字会先乱码、下一帧才恢复正常
+# （PPSSPP 官方排障页对“字体被替换成别的字符”的首选解法）
+fix_lazy_tex() {
+  f="$1"
+  [ -f "$f" ] || return 0
+  if grep -q '^TextureBackoffCache = ' "$f" 2>/dev/null; then
+    sed -i 's/^TextureBackoffCache = .*/TextureBackoffCache = False/' "$f"
+  elif grep -q '^\[Graphics\]' "$f" 2>/dev/null; then
+    sed -i '/^\[Graphics\]/a TextureBackoffCache = False' "$f"
+  fi
+}
+fix_lazy_tex "${LANG_CONF}"
+fix_lazy_tex "${FB_CONF}"
+
+# SELECT+B 呼出 PSP 菜单：这里显式绑定 Pause，屏蔽 PPSSPP 自带的默认菜单键
+# （012-pause.patch 默认把 Pause 绑在 左摇杆按下 / SELECT / L2 上）
+# 实际触发走虚拟手柄的 guide 按钮；物理手柄的 guide 映射已在 gamecontrollerdb 中删除
+PSP_CTRL="${CONF_DIR}/PSP/SYSTEM/controls.ini"
+if [ -f "${PSP_CTRL}" ] && grep -q '^Pause = ' "${PSP_CTRL}" 2>/dev/null; then
+  sed -i 's/^Pause = .*/Pause = 11-316/' "${PSP_CTRL}"
+fi
+
+COMBO_PID=""
+if [ -f "/storage/.config/psp-wayland/psp_combo_menu.py" ] && command -v python3 >/dev/null 2>&1; then
+  python3 "/storage/.config/psp-wayland/psp_combo_menu.py" >/dev/null 2>&1 &
+  COMBO_PID=$!
+  trap '[ -n "${COMBO_PID}" ] && kill ${COMBO_PID} 2>/dev/null' EXIT
+fi
+
 echo performance > /sys/class/devfreq/dmc/governor 2>/dev/null
 echo performance > /sys/class/devfreq/ff320000.gpu/governor 2>/dev/null
 

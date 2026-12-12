@@ -1,5 +1,5 @@
 #!/bin/bash
-# FrabbitOS: tools 启动包装
+# TongNianOS: tools 启动包装
 # 原版 command 是 /usr/bin/foot %ROM%，foot 需要 Wayland 合成器。
 # r50x 前端跑在裸 KMS 下，没有 sway，foot 直接报错退出。
 # 这里先起 sway，再在 sway 里用 foot 执行脚本，退出后关 sway 还 DRM 给前端。

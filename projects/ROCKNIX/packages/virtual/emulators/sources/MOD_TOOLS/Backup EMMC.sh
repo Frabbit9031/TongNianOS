@@ -1,10 +1,10 @@
 #!/usr/bin/bash
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Copyright (C) 2026 ROCKNIX (https://github.com/ROCKNIX)
-# Copyright (C) 2026 FrabbitOS (https://github.com/Frabbit9031/FrabbitOS)
+# Copyright (C) 2026 TongNianOS (https://github.com/Frabbit9031/TongNianOS)
 
 # backup_emmc.sh
-# FrabbitOS eMMC Backup Script
+# TongNianOS eMMC Backup Script
 # This script backs up the whole eMMC disk to /storage/roms/emmc_bak/emmc_backup.img.
 
 set -e
@@ -103,7 +103,7 @@ confirm_backup_emmc() {
 
 trap cleanup_on_error ERR
 
-echo "=== FrabbitOS eMMC Backup Script ==="
+echo "=== TongNianOS eMMC Backup Script ==="
 
 EMMC_DISK="/dev/mmcblk0"
 BACKUP_DIR="/storage/roms/emmc_bak"
