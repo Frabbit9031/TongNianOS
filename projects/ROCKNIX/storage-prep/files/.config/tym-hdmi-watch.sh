@@ -47,6 +47,12 @@ set_playback_path() {
   amixer -c "${ALSA_PRIMARY_CARD:-0}" -q cset name="Playback Path" "$1" >/dev/null 2>&1 || true
 }
 
+# 游戏运行中不做任何音画切换：本机只支持同时点亮一个显示输出，中途切换
+# 必然出现「画面在内屏、声音在电视」或黑屏，统一等退出后再处理。
+game_running() {
+  grep -q '"stage": "launching"' "$STATUS" 2>/dev/null
+}
+
 move_streams() {
   [ -n "$1" ] || return 0
   for id in $(pactl list short sink-inputs 2>/dev/null | awk '{print $1}'); do
@@ -101,6 +107,19 @@ audio_internal() {
   hlog "audio -> internal"
 }
 
+# --align：开机时由 r50x-setup.sh 在前端启动前同步调用，先把内屏连接器对齐，
+# 避免插着电视开机的「先黑屏再重启前端」。
+if [ "$1" = "--align" ]; then
+  if [ "$(hdmi_status)" = "connected" ]; then
+    [ -n "$DSI_STATUS" ] && echo off > "$DSI_STATUS" 2>/dev/null || true
+    hlog "align: hdmi connected -> dsi off"
+  else
+    [ -n "$DSI_STATUS" ] && echo on > "$DSI_STATUS" 2>/dev/null || true
+    hlog "align: internal -> dsi on"
+  fi
+  exit 0
+fi
+
 # 单实例：没有 --daemon 时负责把自己放到后台。
 if [ "$1" != "--daemon" ]; then
   if pgrep -f 'tym-hdmi-watch\.sh --daemon' >/dev/null 2>&1; then
@@ -144,8 +163,12 @@ while true; do
     if [ -n "$DSI_STATUS" ] && [ "$(cat "$DSI_STATUS" 2>/dev/null)" != "$want" ]; then
       echo "$want" > "$DSI_STATUS" 2>/dev/null || true
       hlog "initial display align: dsi=$want"
-      PENDING=1
-      PENDING_AT="$NOW"
+      # 开机时看护先于前端启动，此时对齐即可，不需要重启前端；
+      # 只有前端已经在跑（手动重启 watch）才触发一次重启让它重新枚举。
+      if [ -f "$READY" ] && /usr/bin/systemctl is-active --quiet r50x-frontend.service; then
+        PENDING=1
+        PENDING_AT="$NOW"
+      fi
     fi
     continue
   fi
@@ -167,7 +190,7 @@ while true; do
   # 但这条板子未必有 HDMI sink，结果整机静音。这里负责自愈。
   if [ $((NOW - LAST_GUARD)) -ge 15 ]; then
     LAST_GUARD="$NOW"
-    if [ "$STATE" = "connected" ] && [ -z "$(hdmi_sink_name)" ]; then
+    if ! game_running && [ "$STATE" = "connected" ] && [ -z "$(hdmi_sink_name)" ]; then
       load_fallback_sink
       sink="$(hdmi_sink_name)"
       if [ -n "$sink" ]; then
@@ -187,9 +210,7 @@ while true; do
   [ -f "$READY" ] || continue
   /usr/bin/systemctl is-active --quiet r50x-frontend.service || continue
   # 游戏运行中不重启；游戏退出后 resume 会按当前显示重新初始化。
-  if grep -q '"stage": "launching"' "$STATUS" 2>/dev/null; then
-    continue
-  fi
+  game_running && continue
   # 同一次状态变化最多处理 4 次，两次之间至少间隔 10 秒。
   [ "$ATTEMPT" -ge 4 ] && continue
   [ $((NOW - LAST_TRY)) -lt 10 ] && continue
