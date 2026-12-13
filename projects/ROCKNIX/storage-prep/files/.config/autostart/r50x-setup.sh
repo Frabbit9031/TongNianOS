@@ -24,9 +24,6 @@ done
 # HDMI 热插拔：原版 handle-hdmi-hotplug 只认 emulationstation，任意门运行时不会动作。
 # 这里用独立的轻量监控，插拔电视后重启前端，让 KMSDRM 重新枚举 HDMI/DSI 输出。
 if [ -f /storage/.config/tym-hdmi-watch.sh ]; then
-  # 先把连接器状态对齐（接电视时关内屏），前端启动时就能直接输出到该输出，
-  # 不需要等看护起来后再重启前端。
-  /bin/sh /storage/.config/tym-hdmi-watch.sh --align >/dev/null 2>&1
   /bin/sh /storage/.config/tym-hdmi-watch.sh >/dev/null 2>&1 &
 fi
 
