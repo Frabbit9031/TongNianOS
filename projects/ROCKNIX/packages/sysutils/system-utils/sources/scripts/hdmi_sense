@@ -13,7 +13,9 @@ do
   HDMI_STATE=$(<${HDMI})
   case "${HDMI_STATE}" in
     connected)
-      DEFAULT_SINK=$(pactl list short sinks | awk '/hdmi/ {print $2; exit}')
+      # 本机 HDMI 声卡的 sink 名为 alsa_output...rk628-sound...，不含 "hdmi"，
+      # 必须一起匹配，否则永远选不到 HDMI 输出。
+      DEFAULT_SINK=$(pactl list short sinks | awk '/hdmi|rk628/ {print $2; exit}')
       CURRENT_STATE="${HDMI_STATE}"
       break
       ;;
@@ -26,8 +28,8 @@ done
 
 if [ -z "${DEFAULT_SINK}" ]
 then
-  DEFAULT_ID=$(pactl list short cards | awk '! /hdmi/ {print $1; exit}')
-  DEFAULT_SINK=$(pactl list short sinks | awk '! /hdmi/ {print $2; exit}')
+  DEFAULT_ID=$(pactl list short cards | awk '! /hdmi|rk628/ {print $1; exit}')
+  DEFAULT_SINK=$(pactl list short sinks | awk '! /hdmi|rk628/ {print $2; exit}')
 
   if [ ! -z "${DEFAULT_SINK}" ]
   then
