@@ -31,8 +31,18 @@ KEY_VOLUME_UP=$(get_setting key.volume.up)
 KEY_VOLUME_DOWN=$(get_setting key.volume.down)
 [ -z "${KEY_VOLUME_DOWN}" ] && KEY_VOLUME_DOWN='KEY_VOLUME*DOWN'
 
+# 音量波轮的按压键（本机 DT 里标为 menu，code=KEY_MUTE）：单击切换静音
+KEY_MUTE_KEY=$(get_setting key.mute)
+[ -z "${KEY_MUTE_KEY}" ] && KEY_MUTE_KEY='KEY_MUTE'
+
+# 外壳「M」键（retrogame_joypad 上是 BTN_MODE）：按住配合音量键调亮度
+KEY_MOD_KEY=$(get_setting key.function.m)
+[ -z "${KEY_MOD_KEY}" ] && KEY_MOD_KEY='BTN_MODE'
+
 FUNCTION_VOLUME_UP_EVENT='*('${KEY_VOLUME_UP}'), value *'
 FUNCTION_VOLUME_DOWN_EVENT='*('${KEY_VOLUME_DOWN}'), value *'
+FUNCTION_MUTE_EVENT='*('${KEY_MUTE_KEY}'), value *'
+FUNCTION_MOD_EVENT='*('${KEY_MOD_KEY}'), value *'
 
 FUNCTION_POWER_RELEASED_EVENT='*(KEY_POWER), value 0'
 FUNCTION_POWER_PRESSED_EVENT='*(KEY_POWER), value 1'
@@ -113,6 +123,10 @@ RELEASE='value 0'
 FN_A_PRESSED=false
 FN_B_PRESSED=false
 
+### 「M」键按住时，音量键改为调亮度。
+MOD_PRESSED=false
+MOD_USED=false
+
 ### Volume repeat variables
 VOLUME_REPEAT_DELAY=0.3  # Initial delay before repeating starts (seconds)
 VOLUME_REPEAT_INTERVAL=0.1  # Interval between repeats (seconds)
@@ -135,6 +149,24 @@ FN_AB_ACTION_DOWN="$(get_setting key.function.ab.down)"
 [ -z "${FN_B_ACTION_DOWN}" ]  && FN_B_ACTION_DOWN="ledcontrol poweroff"
 [ -z "${FN_AB_ACTION_UP}" ]   && FN_AB_ACTION_UP="wifictl enable"
 [ -z "${FN_AB_ACTION_DOWN}" ] && FN_AB_ACTION_DOWN="wifictl disable"
+
+### 波轮按压键：单击切换静音（写 audio.mute 供前端提示）。
+toggle_mute() {
+  export PULSE_SERVER="${PULSE_SERVER:-127.0.0.1:4713}"
+  pactl -- set-sink-mute @DEFAULT_SINK@ toggle >/dev/null 2>&1
+  if [ "$(pactl -- get-sink-mute @DEFAULT_SINK@ 2>/dev/null | awk '{print $2}')" = "yes" ]; then
+    set_setting "audio.mute" "1"
+    /usr/bin/mako-notify "已静音" -no-es
+  else
+    set_setting "audio.mute" "0"
+    /usr/bin/mako-notify "取消静音" -no-es
+  fi
+}
+
+adjust_brightness() {
+  brightness "${1}"
+  /usr/bin/mako-notify "Brightness: $(get_setting system.brightness)%" -no-es
+}
 
 ### Volume repeat function
 start_volume_repeat() {
@@ -345,10 +377,15 @@ set +e
         if [[ "${line}" =~ ${PRESS} ]]; then
           ${DEBUG} && log $0 "Volume Up: Pressed"
           VOLUME_UP_PRESSED=true
-          # Only start volume repeat if no function keys are pressed
-          if [ "${FN_A_PRESSED}" = false ] && [ "${FN_B_PRESSED}" = false ]; then
+          # 外壳「M」键按住时，音量键改为调亮度。
+          if [ "${MOD_PRESSED}" = true ]; then
+            MOD_USED=true
+            adjust_brightness up
+          elif [ "${FN_A_PRESSED}" = false ] && [ "${FN_B_PRESSED}" = false ]; then
+            MOD_USED=false
             start_volume_repeat up
           else
+            MOD_USED=false
             # If function keys are pressed, use the original behavior
             execute_action up
           fi
@@ -356,7 +393,7 @@ set +e
           ${DEBUG} && log $0 "Volume Up: Released"
           VOLUME_UP_PRESSED=false
           stop_volume_repeat
-          if [ "${FN_A_PRESSED}" = false ] && [ "${FN_B_PRESSED}" = false ]; then
+          if [ "${MOD_USED}" = false ] && [ "${FN_A_PRESSED}" = false ] && [ "${FN_B_PRESSED}" = false ]; then
             CUR_VOLUME=$(get_setting "audio.volume")
             /usr/bin/mako-notify "Volume: ${CUR_VOLUME}%" -no-es
           fi
@@ -366,10 +403,15 @@ set +e
         if [[ "${line}" =~ ${PRESS} ]]; then
           ${DEBUG} && log $0 "Volume Down: Pressed"
           VOLUME_DOWN_PRESSED=true
-          # Only start volume repeat if no function keys are pressed
-          if [ "${FN_A_PRESSED}" = false ] && [ "${FN_B_PRESSED}" = false ]; then
+          # 外壳「M」键按住时，音量键改为调亮度。
+          if [ "${MOD_PRESSED}" = true ]; then
+            MOD_USED=true
+            adjust_brightness down
+          elif [ "${FN_A_PRESSED}" = false ] && [ "${FN_B_PRESSED}" = false ]; then
+            MOD_USED=false
             start_volume_repeat down
           else
+            MOD_USED=false
             # If function keys are pressed, use the original behavior
             execute_action down
           fi
@@ -377,10 +419,26 @@ set +e
           ${DEBUG} && log $0 "Volume Down: Released"
           VOLUME_DOWN_PRESSED=false
           stop_volume_repeat
-          if [ "${FN_A_PRESSED}" = false ] && [ "${FN_B_PRESSED}" = false ]; then
+          if [ "${MOD_USED}" = false ] && [ "${FN_A_PRESSED}" = false ] && [ "${FN_B_PRESSED}" = false ]; then
             CUR_VOLUME=$(get_setting "audio.volume")
             /usr/bin/mako-notify "Volume: ${CUR_VOLUME}%" -no-es
           fi
+        fi
+      ;;
+      (${FUNCTION_MUTE_EVENT})
+        if [[ "${line}" =~ ${PRESS} ]]; then
+          ${DEBUG} && log $0 "Wheel press (mute): Pressed"
+          MOD_USED=false
+          toggle_mute
+        fi
+      ;;
+      (${FUNCTION_MOD_EVENT})
+        if [[ "${line}" =~ ${PRESS} ]]; then
+          ${DEBUG} && log $0 "M: Pressed"
+          MOD_PRESSED=true
+        elif [[ "${line}" =~ ${RELEASE} ]]; then
+          ${DEBUG} && log $0 "M: Released"
+          MOD_PRESSED=false
         fi
       ;;
       (${FUNCTION_POWER_PRESSED_EVENT})
