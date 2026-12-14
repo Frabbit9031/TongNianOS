@@ -443,6 +443,13 @@ else
         if [ "${EMULATOR}" = "retroarch" ]; then
                 ### 外接手柄热拔插时 pad_hotplug.py 会改好玩家号并正常退出 RetroArch，
                 ### 这里接着重启它，savestate_auto_load 会把进度读回来（最多重试 4 次）
+                RA_PAD_PID=""
+                rm -f /tmp/.ra_hotplug_restart
+                if [ -f /storage/.config/wayland-launch/pad_hotplug.py ] && command -v python3 >/dev/null 2>&1; then
+                        python3 /storage/.config/wayland-launch/pad_hotplug.py >/dev/null 2>&1 &
+                        RA_PAD_PID=$!
+                        ${VERBOSE} && log $0 "手柄热拔插守护已启动（pid ${RA_PAD_PID}）"
+                fi
                 RA_TRY=0
                 while [ ${RA_TRY} -lt 4 ]; do
                         RA_TRY=$((RA_TRY+1))
@@ -453,6 +460,10 @@ else
                         log $0 "手柄热拔插：重新启动模拟器（第 ${RA_TRY} 次）"
                 done
                 rm -f /tmp/.ra_hotplug_restart
+                if [ -n "${RA_PAD_PID}" ]; then
+                        kill ${RA_PAD_PID} 2>/dev/null
+                        wait ${RA_PAD_PID} 2>/dev/null
+                fi
         else
                 eval ${RUNTHIS} &>>${OUTPUT_LOG}
                 ret_error=$?
