@@ -159,13 +159,36 @@ fix_lazy_tex() {
 fix_lazy_tex "${LANG_CONF}"
 fix_lazy_tex "${FB_CONF}"
 
-# SELECT+B 呼出 PSP 菜单：这里显式绑定 Pause，屏蔽 PPSSPP 自带的默认菜单键
-# （012-pause.patch 默认把 Pause 绑在 左摇杆按下 / SELECT / L2 上）
-# 实际触发走虚拟手柄的 guide 按钮；物理手柄的 guide 映射已在 gamecontrollerdb 中删除
+# 每次启动重写按键映射：
+# 1) PPSSPP 用手柄的 SDL 设备序号做编号（10=第 0 个手柄，11=第 1 个…），而拔掉外接
+#    Twin 手柄后 PPSSPP 不会重新编号，内置手柄仍按原来的序号（一般是 12）上报按键，
+#    所以这里把 10/11/12 三个序号都绑成同一套按键（PPSSPP 每个按键最多 3 条映射）。
+# 2) SELECT+B 呼出菜单：显式绑定 Pause，屏蔽 PPSSPP 自带的默认菜单键
+#    （012-pause.patch 默认把 Pause 绑在 左摇杆按下 / SELECT / L2 上）；
+#    实际触发走虚拟手柄的 guide 按钮，物理手柄的 guide 映射已在 gamecontrollerdb 中删除。
 PSP_CTRL="${CONF_DIR}/PSP/SYSTEM/controls.ini"
-if [ -f "${PSP_CTRL}" ] && grep -q '^Pause = ' "${PSP_CTRL}" 2>/dev/null; then
-  sed -i 's/^Pause = .*/Pause = 11-316/' "${PSP_CTRL}"
-fi
+cat > "${PSP_CTRL}" <<'PSPCTRL'
+[ControlMapping]
+Up = 10-19,11-19,12-19
+Down = 10-20,11-20,12-20
+Left = 10-21,11-21,12-21
+Right = 10-22,11-22,12-22
+Circle = 10-190,11-190,12-190
+Cross = 10-189,11-189,12-189
+Square = 10-188,11-188,12-188
+Triangle = 10-191,11-191,12-191
+Start = 10-197,11-197,12-197
+Select = 10-196,11-196,12-196
+L = 10-193,11-193,12-193
+R = 10-192,11-192,12-192
+An.Up = 10-4003,11-4003,12-4003
+An.Down = 10-4002,11-4002,12-4002
+An.Left = 10-4001,11-4001,12-4001
+An.Right = 10-4000,11-4000,12-4000
+Pause = 11-316,12-316,13-316
+Save State = 10-4010,11-4010,12-4010
+Load State = 10-4008,11-4008,12-4008
+PSPCTRL
 
 COMBO_PID=""
 if [ -f "/storage/.config/psp-wayland/psp_combo_menu.py" ] && command -v python3 >/dev/null 2>&1; then

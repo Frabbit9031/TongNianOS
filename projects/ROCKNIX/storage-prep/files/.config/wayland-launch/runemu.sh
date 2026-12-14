@@ -288,6 +288,9 @@ case ${EMULATOR} in
       ${VERBOSE} && log $0 "Extra Options: ${EXTRAOPTS}"
     fi
 
+    ### 外接 Twin 手柄的热键编号随 USB 模式变化，按当前模式覆盖 appendconfig
+    /storage/.config/wayland-launch/twin_hotkeys.sh
+
     if [[ ${EXTRAOPTS} != 0 ]]; then
       RUNTHIS=$(echo ${RUNTHIS} | sed "s|--config|${EXTRAOPTS} --config|")
     fi
@@ -437,8 +440,23 @@ if [[ "${ROMNAME}" == *".sh" ]] && [ ! "${PLATFORM}" = "ports" ] && [ ! "${PLATF
         ret_error=$?
 else
         ${VERBOSE} && log $0 "Executing $(eval echo ${RUNTHIS})"
-        eval ${RUNTHIS} &>>${OUTPUT_LOG}
-        ret_error=$?
+        if [ "${EMULATOR}" = "retroarch" ]; then
+                ### 外接手柄热拔插时 pad_hotplug.py 会改好玩家号并正常退出 RetroArch，
+                ### 这里接着重启它，savestate_auto_load 会把进度读回来（最多重试 4 次）
+                RA_TRY=0
+                while [ ${RA_TRY} -lt 4 ]; do
+                        RA_TRY=$((RA_TRY+1))
+                        rm -f /tmp/.ra_hotplug_restart
+                        eval ${RUNTHIS} &>>${OUTPUT_LOG}
+                        ret_error=$?
+                        [ -f /tmp/.ra_hotplug_restart ] || break
+                        log $0 "手柄热拔插：重新启动模拟器（第 ${RA_TRY} 次）"
+                done
+                rm -f /tmp/.ra_hotplug_restart
+        else
+                eval ${RUNTHIS} &>>${OUTPUT_LOG}
+                ret_error=$?
+        fi
 fi
 
 ### Switch back to performance mode to clean up

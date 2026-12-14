@@ -18,14 +18,18 @@ EV_KEY, EV_SYN = 0x01, 0x00
 BTN_MODE = 316  # 仅虚拟手柄可用：物理手柄的 guide 映射已移除
 BTN_SELECT = 314
 KEY_SELECT = 353
-SELECT_CODES = (KEY_SELECT, BTN_SELECT)
+# Twin USB Joystick (0810:0001) 报告 288~299 这组码，不发标准 BTN_SELECT(314)。
+SELECT_CODES = (KEY_SELECT, BTN_SELECT, 296)
 BTN_SOUTH = 304
+BTN_EAST = 305   # Twin 20bc:5500 模式下 B 键发标准 BTN_EAST
+# Twin 0810 的 B 键发 289；内柄与 20bc 模式走 BTN_SOUTH/BTN_EAST。
+FACE_CODES = (BTN_SOUTH, BTN_EAST, 289)
 
 UI_SET_EVBIT = 0x40045564
 UI_SET_KEYBIT = 0x40045565
 UI_DEV_SETUP = 0x405C5503
 UI_DEV_CREATE = 0x5501
-DEVICE_HINTS = ('retrogame_joypad', 'adc-keys')
+DEVICE_HINTS = ('retrogame_joypad', 'adc-keys', 'Twin USB Joystick')
 
 
 def device_paths():
@@ -109,7 +113,7 @@ def main():
                     continue
                 state[code] = bool(value)
                 select_down = any(state.get(c, False) for c in SELECT_CODES)
-                face_down = state.get(BTN_SOUTH, False)
+                face_down = any(state.get(c, False) for c in FACE_CODES)
                 if select_down and face_down and not fired:
                     fired = True
                     injector.tap_mode()
