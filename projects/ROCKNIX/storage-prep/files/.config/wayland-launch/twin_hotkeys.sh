@@ -21,6 +21,12 @@ for vendor in /sys/bus/usb/devices/*/idVendor; do
 done
 
 if [ "$mode" = "20bc" ]; then
+    # 20bc 模式的按键编号与库里的 0810 版完全不同，必须有专用 autoconfig，
+    # 否则 RetroArch 匹配不到（设备名/VID/PID 都不一致）会退回默认映射，ABXY 错乱。
+    # /tmp/joypads 由 setsettings.sh 每次重建，本脚本在它之后、RetroArch 启动前执行。
+    if [ -d /tmp/joypads ] && [ -f /storage/.config/wayland-launch/Twin_USB_Joystick_20bc.cfg ]; then
+        cp -f /storage/.config/wayland-launch/Twin_USB_Joystick_20bc.cfg /tmp/joypads/ 2>/dev/null || true
+    fi
     cat >> "$cfg" <<'EOF'
 input_enable_hotkey_btn = "10"
 input_bind_hold = "10"
