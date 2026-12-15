@@ -28,6 +28,16 @@ ROMNAME="$1"
 BASEROMNAME=${ROMNAME##*/}
 GAMEFOLDER="${ROMNAME//${BASEROMNAME}}"
 
+### 外接手柄优先（仅 ports）：接了外接手柄时把内置 retrogame_joypad 从 SDL
+### 设备表里隐藏。内置手柄一直在 js0，SDL 按 event 编号排序后它永远占 0 号，
+### 而 ports 里的 SDL 游戏只认 0 号手柄，外接手柄按下去在游戏里没有反应。
+if [ "${PLATFORM}" = "ports" ]; then
+  JS_PADS=$(grep -c 'Handlers=.*js[0-9]' /proc/bus/input/devices 2>/dev/null)
+  if [ "${JS_PADS:-0}" -gt 1 ]; then
+    export SDL_GAMECONTROLLER_IGNORE_DEVICES="0x484b/0x1101"
+  fi
+fi
+
 ### Define the variables used throughout the script
 BLUETOOTH_STATE=$(get_setting controllers.bluetooth.enabled)
 ES_CONFIG="/storage/.emulationstation/es_settings.cfg"
