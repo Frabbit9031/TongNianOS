@@ -101,6 +101,37 @@ audio_internal() {
   hlog "audio -> internal"
 }
 
+ui_active() { /usr/bin/systemctl is-active --quiet r50x-frontend.service >/dev/null 2>&1; }
+
+game_running() { /usr/bin/pgrep -f 'runemu\.sh' >/dev/null 2>&1; }
+
+# 前端 supervisor 每次开机只允许回退一次，标记写在 /run 里。
+# 不删的话后续 start 会立刻以 already_fell_back_this_boot 退出，
+# 表现为“画面再也回不来，只能重启整机”。
+FALLBACK_MARKER=/run/r50x-frontend-fallback.json
+
+# 当前界面：主前端活着就重启它；否则多半是 supervisor 回退到了 emulationstation，
+# 回退 UI 会一直占着 DRM，必须先清掉再拉起，否则重新点亮的 DSI 也画不出来。
+restart_ui() {
+  if game_running; then
+    hlog "game running, skip ui restart"
+    return 0
+  fi
+  if ui_active; then
+    /usr/bin/systemctl restart r50x-frontend.service >/dev/null 2>&1
+    return 0
+  fi
+  if [ -f "$FALLBACK_MARKER" ]; then
+    hlog "clear fallback marker: $(tr -d '\n' < "$FALLBACK_MARKER" 2>/dev/null | cut -c1-100)"
+    rm -f "$FALLBACK_MARKER" 2>/dev/null
+  fi
+  # 回退 UI 由 systemd 托管，pkill 会被立刻拉起，必须停单元
+  /usr/bin/systemctl stop emustation.service >/dev/null 2>&1
+  /usr/bin/pkill -f '/usr/bin/emulationstation' >/dev/null 2>&1
+  sleep 1
+  /usr/bin/systemctl start r50x-frontend.service >/dev/null 2>&1
+}
+
 # 单实例：没有 --daemon 时负责把自己放到后台。
 if [ "$1" != "--daemon" ]; then
   if pgrep -f 'tym-hdmi-watch\.sh --daemon' >/dev/null 2>&1; then
@@ -121,6 +152,8 @@ ATTEMPT=0
 STABLE_AT=0
 LAST_TRY=0
 LAST_GUARD=0
+LAST_UI=0
+UI_FIXES=0
 hlog "watch started"
 
 while true; do
@@ -141,11 +174,17 @@ while true; do
       want="on"
       audio_internal
     fi
-    if [ -n "$DSI_STATUS" ] && [ "$(cat "$DSI_STATUS" 2>/dev/null)" != "$want" ]; then
-      echo "$want" > "$DSI_STATUS" 2>/dev/null || true
-      hlog "initial display align: dsi=$want"
-      PENDING=1
-      PENDING_AT="$NOW"
+    if [ -n "$DSI_STATUS" ]; then
+      cur=$(cat "$DSI_STATUS" 2>/dev/null)
+      # 读回来是 connected/disconnected，写入的 on/off 只是强制探测指令，
+      # 因此只有状态确实不符时才动作，避免每次启动都白重启一次界面。
+      if { [ "$want" = "on" ] && [ "$cur" = "disconnected" ]; } || \
+         { [ "$want" = "off" ] && [ "$cur" = "connected" ]; }; then
+        echo "$want" > "$DSI_STATUS" 2>/dev/null || true
+        hlog "initial display align: dsi=$want"
+        PENDING=1
+        PENDING_AT="$NOW"
+      fi
     fi
     continue
   fi
@@ -157,6 +196,7 @@ while true; do
     PENDING_AT="$NOW"
     STABLE_AT="$NOW"
     ATTEMPT=0
+    UI_FIXES=0
     continue
   fi
 
@@ -179,16 +219,44 @@ while true; do
       fi
     fi
   fi
+  # 内屏自愈：HDMI 没接时 DSI 必须是 on，否则整块内屏是黑的。
+  # 内核在 HDMI 插入时会把 DSI 标成 disconnected，拔出后不会自己恢复；
+  # 而前端一旦挂掉，下面的状态机又会因为“等前端活着”而不执行，
+  # 所以这里独立看护，发现 DSI 不对就拉回并重启界面。
+  if [ $((NOW - LAST_UI)) -ge 15 ] && [ "$UI_FIXES" -lt 3 ]; then
+    LAST_UI="$NOW"
+    if [ "$STATE" != "connected" ] && [ -n "$DSI_STATUS" ]; then
+      dsi_now=$(cat "$DSI_STATUS" 2>/dev/null)
+      # 读回来的是真实状态(connected/disconnected)，写入的 on/off 是强制探测指令，
+      # 所以这里只在“确实断开”时纠正，避免反复重启界面。
+      if [ "$dsi_now" = "disconnected" ]; then
+        echo on > "$DSI_STATUS" 2>/dev/null || true
+        UI_FIXES=$((UI_FIXES + 1))
+        hlog "watchdog: dsi=$dsi_now -> on, restart ui (#$UI_FIXES)"
+        sleep 1
+        restart_ui
+      fi
+    fi
+    # 主前端与回退 UI 同时开着会抢 /dev/dri/card0，主前端就绪后停掉回退 UI
+    if /usr/bin/pgrep -f 'r50x-frontend/app/main.py' >/dev/null 2>&1 && \
+       /usr/bin/pgrep -f '/usr/bin/emulationstation' >/dev/null 2>&1; then
+      hlog "watchdog: kill fallback ui"
+      /usr/bin/systemctl stop emustation.service >/dev/null 2>&1
+      /usr/bin/pkill -f '/usr/bin/emulationstation' >/dev/null 2>&1
+    fi
+  fi
   [ "$PENDING" = "1" ] || continue
   # 等状态稳定 8 秒：本机 HDMI 连接器会周期性上报 1~2 秒的假断开，
   # 窗口太短会导致音频、显示反复切换。
   [ $((NOW - PENDING_AT)) -ge 8 ] || continue
-  # 前端还没就绪时不动作，避免开机阶段误重启。
-  [ -f "$READY" ] || continue
-  /usr/bin/systemctl is-active --quiet r50x-frontend.service || continue
-  # 游戏运行中不重启；游戏退出后 resume 会按当前显示重新初始化。
-  if grep -q '"stage": "launching"' "$STATUS" 2>/dev/null; then
-    continue
+  # 插电视方向要求前端已就绪，避免开机阶段误重启；
+  # 拔电视方向必须无条件执行：前端一旦挂掉，这里再等“前端活着”就会永久黑屏。
+  if [ "$STATE" = "connected" ]; then
+    [ -f "$READY" ] || continue
+    # 游戏运行中不重启；游戏退出后 resume 会按当前显示重新初始化。
+    if grep -q '"stage": "launching"' "$STATUS" 2>/dev/null; then
+      continue
+    fi
   fi
   # 同一次状态变化最多处理 4 次，两次之间至少间隔 10 秒。
   [ "$ATTEMPT" -ge 4 ] && continue
@@ -204,13 +272,15 @@ while true; do
       echo off > "$DSI_STATUS" 2>/dev/null || true
     fi
     audio_hdmi
+    hlog "restart #$ATTEMPT for connected"
   else
     # 内核把内屏连接器标成 disconnected 后不会自行恢复，必须强制拉回。
     if [ -n "$DSI_STATUS" ]; then
       echo on > "$DSI_STATUS" 2>/dev/null || true
     fi
     audio_internal
+    hlog "restore #$ATTEMPT for disconnected"
   fi
-  hlog "restart #$ATTEMPT for $STATE"
-  /usr/bin/systemctl restart r50x-frontend.service
+  sleep 1
+  restart_ui
 done

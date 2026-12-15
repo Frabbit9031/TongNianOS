@@ -1,0 +1,33 @@
+#!/bin/sh
+# TongNianOS 开机取证守护
+#   1) 拉起内核日志落盘(整机卡死/长按电源后,重启仍能看到死前内核信息)
+#   2) 判定上次游戏会话是否异常结束(守护正常退出会删掉 .tym-session)
+CONF=/storage/.config
+
+# --- 1) 内核日志落盘 ---
+if [ -f "$CONF/tym-kernellog.sh" ]; then
+  /bin/bash "$CONF/tym-kernellog.sh" >/dev/null 2>&1 &
+fi
+
+# --- 2) 上次会话异常判定 ---
+SESSION="$CONF/.tym-session"
+REPORT="$CONF/tym-boot-report.log"
+if [ -f "$SESSION" ]; then
+  start=$(sed -n 's/^start=//p' "$SESSION" 2>/dev/null | head -1)
+  last=$(tail -1 "$CONF/tym-guard.log" 2>/dev/null)
+  hb=$(printf '%s' "$last" | cut -c1-19)
+  gpid=$(grep -o 'pid=[0-9]*' "$CONF/tym-guard.log" 2>/dev/null | tail -1 | cut -d= -f2)
+  d="$CONF/tym-hang/last-boot"
+  mkdir -p "$d" 2>/dev/null
+  tail -100 "$CONF/tym-guard.log" > "$d/guard-tail.txt" 2>/dev/null
+  tail -300 "$CONF/tym-kernel.log" > "$d/kernel-tail.txt" 2>/dev/null
+  {
+    printf '%s 上次游戏会话未正常结束：开始=%s 最后心跳=%s 游戏pid=%s\n' \
+      "$(date '+%F %T')" "${start:-未知}" "${hb:-未知}" "${gpid:-未知}"
+    printf '现场: %s\n' "$d"
+  } >> "$REPORT"
+  sync
+  rm -f "$SESSION"
+fi
+
+exit 0
