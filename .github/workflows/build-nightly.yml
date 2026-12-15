@@ -482,19 +482,11 @@ jobs:
          merge-multiple: true
      - name: get date
        run: echo "DATE=$(date +'%Y%m%d')" >> $GITHUB_ENV
-     - name: Generate installation token for GitHub App
-       id: app-token
-       if: needs.set-envs.outputs.DEBUG != 'yes'
-       uses: actions/create-github-app-token@v2
-       with:
-         app-id: ${{ secrets.NIGHTLY_APP_ID }}
-         private-key: ${{ secrets.NIGHTLY_APP_PRIVATE_KEY }}
-         owner: ${{ github.repository_owner }}
      - name: create nightlies tag
        id: create-nightly-tag
        if: needs.set-envs.outputs.DEBUG != 'yes'
        run: |
-         git remote add TongNianOS-nightly https://x-access-token:${{ steps.app-token.outputs.token }}@github.com/${{ github.repository_owner }}/TongNianOS-nightly.git
+         git remote add TongNianOS-nightly https://${{ secrets.GH_PAT }}@github.com/${{ github.repository_owner }}/TongNianOS-nightly.git
          git fetch TongNianOS-nightly --tags
          COMMIT=$(git rev-list TongNianOS-nightly --tags --max-count=1 2>/dev/null || echo "")
          if [ -n "$COMMIT" ]; then
@@ -522,7 +514,7 @@ jobs:
          prerelease: true
          immutableCreate: true
          body: ${{ steps.create-nightly-tag.outputs.commit_msg }}
-         token: ${{ steps.app-token.outputs.token }}
+         token: ${{ secrets.GH_PAT }}
          repo: TongNianOS-nightly
      - name: Install and login BaiduPCS-Go
        if: env.new_commits == 'true' || needs.set-envs.outputs.DEBUG == 'yes'
