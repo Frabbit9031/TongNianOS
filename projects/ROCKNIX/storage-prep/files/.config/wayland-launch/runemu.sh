@@ -465,8 +465,20 @@ else
                         wait ${RA_PAD_PID} 2>/dev/null
                 fi
         else
+                ### 移植游戏没有 RetroArch 那套热键，单独挂一个守护，
+                ### 便于同时按 SELECT+START 直接退出游戏回到前端
+                PORT_HOTKEY_PID=""
+                if [ "${PLATFORM}" = "ports" ] && [ -f /storage/.config/wayland-launch/port_exit_hotkey.py ] && command -v python3 >/dev/null 2>&1; then
+                        python3 /storage/.config/wayland-launch/port_exit_hotkey.py $$ >/dev/null 2>&1 &
+                        PORT_HOTKEY_PID=$!
+                        ${VERBOSE} && log $0 "移植游戏退出热键守护已启动（pid ${PORT_HOTKEY_PID}）"
+                fi
                 eval ${RUNTHIS} &>>${OUTPUT_LOG}
                 ret_error=$?
+                if [ -n "${PORT_HOTKEY_PID}" ]; then
+                        kill ${PORT_HOTKEY_PID} 2>/dev/null
+                        wait ${PORT_HOTKEY_PID} 2>/dev/null
+                fi
         fi
 fi
 
