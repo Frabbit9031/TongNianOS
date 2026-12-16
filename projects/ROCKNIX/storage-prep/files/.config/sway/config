@@ -1,0 +1,14 @@
+seat * hide_cursor 1000
+default_border none
+exec_always mako
+# 游戏/工具窗口默认全屏（仙剑等老游戏不会自己请求全屏）
+for_window [app_id=".*"] fullscreen enable
+output DSI-1 transform 0
+output DSI-1 bg #000000 solid_color
+output DSI-1 allow_tearing yes
+output DSI-1 max_render_time off
+# 接电视时锁 1080p@60：4K 下 GPU 合成带宽不足，游戏会一顿一顿
+output HDMI-A-1 mode 1920x1080@60Hz
+output HDMI-A-1 bg #000000 solid_color
+output HDMI-A-1 allow_tearing yes
+output HDMI-A-1 max_render_time off
