@@ -862,6 +862,25 @@ function set_analogsupport() {
     esac
 }
 
+### 内置手柄的模拟轴无法被 RetroArch 自动识别，PS1 走每核心 override
+### 强制把左摇杆映射为方向键，否则摇杆在游戏里完全无响应。
+function set_psxopts() {
+    case ${PLATFORM} in
+        psx*) : ;;
+        *) return ;;
+    esac
+    log "Set up PSX analog stick..."
+    for PSCORE in "PCSX-ReARMed" "SwanStation" "DuckStation" "Beetle PSX" "Beetle PSX HW" "PCSX1"
+    do
+        local PSDIR="${RETROARCH_PATH}/config/${PSCORE}"
+        if [ ! -d "${PSDIR}" ]
+        then
+            mkdir -p "${PSDIR}"
+        fi
+        echo 'input_player1_analog_dpad_mode = "1"' > "${PSDIR}/${PSCORE}.cfg"
+    done
+}
+
 function set_tatemode() {
     log "Setup tate mode..."
     if [ "${CORE}" = "mame2003_plus" ]
@@ -1328,6 +1347,7 @@ set_netplay &
 set_runahead &
 set_audiolatency &
 set_analogsupport &
+set_psxopts &
 set_tatemode &
 set_n64opts &
 set_saturnopts &
