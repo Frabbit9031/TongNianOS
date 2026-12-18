@@ -1,0 +1,15 @@
+#!/bin/sh
+# 首启解锁任意门前端的「模拟器核心」切换（幂等：已解锁则只核对清单哈希）。
+# launcher.py 位于 app/ 目录，改动后必须同步 emmc-installed.json 的 SHA256，
+# 否则前端校验失败会直接回退原界面，因此补丁脚本内部一并处理。
+TOOL=/storage/.config/frontend-fix/patch_cores.py
+LOG=/storage/.config/frontend-fix/patch.log
+APP=/storage/.config/r50x-frontend/app/launcher.py
+
+[ -f "$APP" ] || exit 0
+[ -f "$TOOL" ] || exit 0
+command -v python3 >/dev/null 2>&1 || exit 0
+
+mkdir -p /storage/.config/frontend-fix
+python3 "$TOOL" >>"$LOG" 2>&1
+exit 0
