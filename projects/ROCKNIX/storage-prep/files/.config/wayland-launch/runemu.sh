@@ -186,25 +186,32 @@ case ${EMULATOR} in
   retroarch)
     # Make sure NETWORK_PLAY isn't defined before we start our tests/configuration.
     del_setting netplay.mode
+    NETPLAY_ARGS=""
+    NETPLAY_NICK=""
 
+    ### 前端“联机对战”：--netplay-host（主机）/ --netplay-join=IP（加入）/ --netplay-nick=名称
+    ### 只在设置里写 netplay.mode 不会生效，RetroArch 必须收到联机启动参数。
     case ${ARGUMENTS} in
-      *"--host"*)
+      *"--netplay-host"*)
         ${VERBOSE} && log $0 "Setup netplay host."
-        NETWORK_PLAY="${ARGUMENTS##*--host}"  # read from --host onwards
-        NETWORK_PLAY="${NETWORK_PLAY%%--nick*}"  # until --nick is found
-        NETWORK_PLAY="--host ${NETWORK_PLAY} --nick"
+        NETPLAY_ARGS="--host"
         set_setting netplay.mode "host"
       ;;
-      *"--connect"*)
+      *"--netplay-join="*)
         ${VERBOSE} && log $0 "Setup netplay client."
-        NETWORK_PLAY="${ARGUMENTS##*--connect}"  # read from --connect onwards
-        NETWORK_PLAY="${NETWORK_PLAY%%--nick*}"  # until --nick is found
-        NETWORK_PLAY="--connect ${NETWORK_PLAY} --nick"
+        NETPLAY_ARGS="--connect=${ARGUMENTS##*--netplay-join=}"
+        NETPLAY_ARGS="${NETPLAY_ARGS%% *}"  # 直到下一个空格
         set_setting netplay.mode "client"
       ;;
       *"--netplaymode spectator"*)
         ${VERBOSE} && log $0 "Setup netplay spectator."
         set_setting "netplay.mode" "spectator"
+      ;;
+    esac
+    case ${ARGUMENTS} in
+      *"--netplay-nick="*)
+        NETPLAY_NICK="${ARGUMENTS##*--netplay-nick=}"
+        NETPLAY_NICK="${NETPLAY_NICK%% *}"
       ;;
     esac
 
@@ -303,6 +310,30 @@ case ${EMULATOR} in
 
     if [[ ${EXTRAOPTS} != 0 ]]; then
       RUNTHIS=$(echo ${RUNTHIS} | sed "s|--config|${EXTRAOPTS} --config|")
+    fi
+
+    ### 联机参数追加到 RetroArch 命令行（局域网对战）
+    ### 昵称与联机选项写进本次追加配置：这些键在 RetroArch 各版本都有效，
+    ### 不依赖命令行 --nick 的写法；局域网联机关闭公网公布与穿透，避免等不到回包。
+    if [[ -n "${NETPLAY_ARGS}" ]]; then
+      ${VERBOSE} && log $0 "Netplay options: ${NETPLAY_ARGS} nick=${NETPLAY_NICK}"
+      if [[ -n "${NETPLAY_NICK}" ]]; then
+        echo "netplay_nickname = \"${NETPLAY_NICK}\"" >> "${RETROARCH_APPEND_CONFIG}"
+      fi
+      echo "netplay_public_announce = \"false\"" >> "${RETROARCH_APPEND_CONFIG}"
+      echo "netplay_nat_traversal = \"false\"" >> "${RETROARCH_APPEND_CONFIG}"
+      echo "netplay_use_mitm_server = \"false\"" >> "${RETROARCH_APPEND_CONFIG}"
+      echo "savestate_auto_load = \"false\"" >> "${RETROARCH_APPEND_CONFIG}"
+      echo "savestate_auto_save = \"false\"" >> "${RETROARCH_APPEND_CONFIG}"
+      if [[ "${NETPLAY_ARGS}" == "--host" ]]; then
+        echo "netplay_mode = \"false\"" >> "${RETROARCH_APPEND_CONFIG}"
+        echo "netplay_client_swap_input = \"false\"" >> "${RETROARCH_APPEND_CONFIG}"
+      else
+        echo "netplay_mode = \"true\"" >> "${RETROARCH_APPEND_CONFIG}"
+        echo "netplay_client_swap_input = \"false\"" >> "${RETROARCH_APPEND_CONFIG}"
+        echo "input_player2_joypad_index = \"0\"" >> "${RETROARCH_APPEND_CONFIG}"
+      fi
+      RUNTHIS="${RUNTHIS} ${NETPLAY_ARGS}"
     fi
   ;;
   *)
@@ -441,7 +472,7 @@ while [ ${FB_WAIT} -lt 100 ]; do
   FB_WAIT=$((FB_WAIT+1))
 done
 sleep 2
-trap 'kill ${FB_SWAY_PID} 2>/dev/null; wait ${FB_SWAY_PID} 2>/dev/null' EXIT INT TERM
+trap 'kill ${FB_SWAY_PID} 2>/dev/null; sleep 0.3; kill -9 ${FB_SWAY_PID} 2>/dev/null; wait ${FB_SWAY_PID} 2>/dev/null' EXIT INT TERM
 
 # If the rom is a shell script just execute it, useful for DOSBOX and ScummVM scan scripts
 if [[ "${ROMNAME}" == *".sh" ]] && [ ! "${PLATFORM}" = "ports" ] && [ ! "${PLATFORM}" = "windows" ]; then
@@ -568,6 +599,12 @@ fi
 
 ### TongNianOS: 关闭 sway，把 DRM 还给前端
 kill ${FB_SWAY_PID} 2>/dev/null
+FB_SWAY_WAIT=0
+while [ ${FB_SWAY_WAIT} -lt 20 ] && kill -0 ${FB_SWAY_PID} 2>/dev/null; do
+  sleep 0.1
+  FB_SWAY_WAIT=$((FB_SWAY_WAIT+1))
+done
+kill -9 ${FB_SWAY_PID} 2>/dev/null
 wait ${FB_SWAY_PID} 2>/dev/null
 sleep 1
 
