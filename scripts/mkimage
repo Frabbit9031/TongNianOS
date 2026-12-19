@@ -31,12 +31,16 @@ case "${TONGNIANOS_IMAGE_VARIANT}" in
 esac
 DISK="${DISK_BASENAME}.img"
 
-# RK3566-Generic (Powkiddy BSP): GPT must expose uboot/resource for U-Boot HWID DTB
-# lookup (part_get_info_by_name "resource"). Matches JELOS RK3566-BSP layout. Other
-# images keep MBR layout.
-RK3566_GENERIC_GPT=0
-if [ "${DEVICE}" = "RK356X" ] && [ "${SUBDEVICE}" = "RK3566-Generic" ]; then
-  RK3566_GENERIC_GPT=1
+# RK3566-Generic (Powkiddy BSP) and RK3562 (Xifan NGP45H): GPT must expose
+# uboot/resource for U-Boot DTB lookup (part_get_info_by_name "resource"). On
+# RK3562 the charge animation also reads battery_*.bmp + rk-kernel.dtb from that
+# resource partition, so it is written from u-boot-${SUBDEVICE}/bin/resource.img.
+# Matches JELOS RK3566-BSP layout. Other images keep MBR layout.
+RK356X_RESOURCE_GPT=0
+if [ "${DEVICE}" = "RK356X" ]; then
+  case "${SUBDEVICE}" in
+    RK3566-Generic|RK3562) RK356X_RESOURCE_GPT=1 ;;
+  esac
 fi
 
 # functions
@@ -64,7 +68,7 @@ trap cleanup SIGINT
 echo -e "\nimage: creating sparse file for disk image ${DISK##*/}..."
 dd if=/dev/zero of="${DISK}" bs=1M count=0 seek="${DISK_SIZE}" conv=fsync >"${SAVE_ERROR}" 2>&1 || show_error
 
-if [ "${BOOTLOADER}" = "syslinux" ] || [ "${RK3566_GENERIC_GPT}" = "1" ]; then
+if [ "${BOOTLOADER}" = "syslinux" ] || [ "${RK356X_RESOURCE_GPT}" = "1" ]; then
   DISK_LABEL=gpt
 else
   DISK_LABEL=msdos
@@ -82,10 +86,10 @@ SYSTEM_PART_END=$((${SYSTEM_PART_START} + (${SYSTEM_SIZE} * 1024 * 1024 / 512) -
 STORAGE_PART_START=$((${SYSTEM_PART_END} + 1))
 STORAGE_PART_END=$((${STORAGE_PART_START} + (${STORAGE_SIZE} * 1024 * 1024 / 512) - 1))
 
-if [ "${RK3566_GENERIC_GPT}" = "1" ]; then
+if [ "${RK356X_RESOURCE_GPT}" = "1" ]; then
   # Match JELOS RK3566-BSP / rk356x-uboot PARTS_DEFAULT (__ANBERNIC_BOOT__):
   # uboot @8MB/4MB, resource @12MB/4MB, boot @16MB (idbloader @ sector 64, raw)
-  echo "image: creating Rockchip GPT for RK3566-Generic..."
+  echo "image: creating Rockchip GPT for ${SUBDEVICE}..."
   parted -s "${DISK}" -a min unit s mkpart uboot 16384 24575
   parted -s "${DISK}" name 1 uboot
   parted -s "${DISK}" -a min unit s mkpart resource 24576 32767
@@ -106,6 +110,18 @@ else
   parted -s "${DISK}" set 1 boot on
 fi
 sync
+
+# U-Boot charge animation assets: battery_*.bmp + rk-kernel.dtb packaged in an
+# RSCE container, read by U-Boot from the "resource" partition while charging.
+if [ "${RK356X_RESOURCE_GPT}" = "1" ]; then
+  RESOURCE_IMG="${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/packages/u-boot-${SUBDEVICE}/bin/resource.img"
+  if [ -f "${RESOURCE_IMG}" ]; then
+    echo "image: writing U-Boot charge resource..."
+    dd if="${RESOURCE_IMG}" of="${DISK}" bs=512 seek=24576 conv=fsync,notrunc >"${SAVE_ERROR}" 2>&1 || show_error
+  else
+    echo "image: no resource.img for ${SUBDEVICE}, skipping charge animation assets"
+  fi
+fi
 
 if [ "${BOOTLOADER}" = "syslinux" ]; then
   # write mbr
