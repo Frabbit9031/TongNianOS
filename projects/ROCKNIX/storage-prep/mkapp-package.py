@@ -209,6 +209,12 @@ def main():
                         help='同时打包前端 data/ 目录（默认跳过用户数据）')
     arguments = parser.parse_args()
 
+    # 版本文件必须跟随 --version，避免与包内其它文件版本不一致。
+    version_file = Path(arguments.new_frontend) / 'app' / 'app-version.json'
+    if version_file.is_file():
+        version_file.write_text(
+            json.dumps({'version': arguments.version, 'channel': 'app'},
+                       ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     writes, deletes, skipped_files = collect(arguments)
     if skipped_files:
         print('未映射、已跳过: ' + ', '.join(skipped_files[:8]) +
