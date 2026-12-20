@@ -113,17 +113,9 @@ else
 fi
 sync
 
-# U-Boot charge animation assets: battery_*.bmp + rk-kernel.dtb packaged in an
-# RSCE container, read by U-Boot from the "resource" partition while charging.
-if [ "${RK356X_RESOURCE_GPT}" = "1" ]; then
-  RESOURCE_IMG="${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/packages/u-boot-${SUBDEVICE}/bin/resource.img"
-  if [ -f "${RESOURCE_IMG}" ]; then
-    echo "image: writing U-Boot charge resource..."
-    dd if="${RESOURCE_IMG}" of="${DISK}" bs=512 seek=24576 conv=fsync,notrunc >"${SAVE_ERROR}" 2>&1 || show_error
-  else
-    echo "image: no resource.img for ${SUBDEVICE}, skipping charge animation assets"
-  fi
-fi
+# U-Boot charge animation assets（battery_*.bmp + rk-kernel.dtb 的 RSCE 包）
+# 在下面 finalize 阶段写入，写完立即回读校验；缺失时直接让构建失败，
+# 避免刷出一个 resource 分区为空的镜像（表现为开机没有充电电池图标）。
 
 if [ "${BOOTLOADER}" = "syslinux" ]; then
   # write mbr
@@ -386,6 +378,28 @@ fsck.fat -n "${IMG_TMP}/part1.fat" >"${SAVE_ERROR}" 2>&1 || show_error
 # merge part1 into disk image
 echo "image: merging part1 into disk image..."
 dd if="${IMG_TMP}/part1.fat" of="${DISK}" bs=512 seek="${SYSTEM_PART_START}" conv=fsync,notrunc >"${SAVE_ERROR}" 2>&1 || show_error
+
+# U-Boot charge animation resources：放在所有分区合并之后写入，
+# 写完回读前 4 字节确认为 RSCE，防止静默产出空分区。
+if [ "${RK356X_RESOURCE_GPT}" = "1" ]; then
+  RESOURCE_IMG="${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/packages/u-boot-${SUBDEVICE}/bin/resource.img"
+  if [ ! -f "${RESOURCE_IMG}" ] && [ -f "${STORAGE_PREP}/resource.img" ]; then
+    RESOURCE_IMG="${STORAGE_PREP}/resource.img"
+  fi
+  if [ -f "${RESOURCE_IMG}" ]; then
+    echo "image: writing U-Boot charge resource from ${RESOURCE_IMG}..."
+    dd if="${RESOURCE_IMG}" of="${DISK}" bs=512 seek=24576 conv=fsync,notrunc >"${SAVE_ERROR}" 2>&1 || show_error
+    RESOURCE_MAGIC=$(dd if="${DISK}" bs=512 skip=24576 count=1 2>/dev/null | head -c 4)
+    if [ "${RESOURCE_MAGIC}" != "RSCE" ]; then
+      echo "resource partition verify failed: sector 24576 not RSCE (got '${RESOURCE_MAGIC}')" >"${SAVE_ERROR}"
+      show_error
+    fi
+    echo "image: charge resource verified (RSCE at sector 24576)"
+  else
+    echo "image: no resource.img for ${SUBDEVICE} (checked device package and storage-prep)" >"${SAVE_ERROR}"
+    show_error
+  fi
+fi
 
 # finalize virtual appliance
 if [ "${PROJECT}" = "Generic" ]; then
