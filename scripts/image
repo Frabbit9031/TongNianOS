@@ -326,7 +326,7 @@ if [ "${1}" = "release" -o "${1}" = "mkimage" -o "${1}" = "noobs" ]; then
     if [ -n "${SUBDEVICES}" ]; then
       for SUBDEVICE in ${SUBDEVICES}; do
         if [ "${DEVICE}" = "RK356X" ] && [ "${SUBDEVICE}" = "RK3562" ]; then
-          # 只出 SD 直玩镜像；eMMC 安装卡形态已停用
+          # 只出一种镜像；传 sd 表示不放 SD->eMMC 自动安装标记（镜像名不带后缀）
           do_mkimage "${IMAGE_NAME}" sd
         else
           do_mkimage "${IMAGE_NAME}"

@@ -25,10 +25,8 @@ DISK_BASENAME="${TARGET_IMG}/${IMAGE_NAME}"
 if [ -n "${SUBDEVICE}" ]; then
   DISK_BASENAME="${DISK_BASENAME}-${SUBDEVICE}"
 fi
-case "${TONGNIANOS_IMAGE_VARIANT}" in
-  installer) DISK_BASENAME="${DISK_BASENAME}-EMMC-INSTALLER" ;;
-  sd)        DISK_BASENAME="${DISK_BASENAME}-SD" ;;
-esac
+# TONGNIANOS_IMAGE_VARIANT 只影响镜像行为（是否放 SD->eMMC 自动安装标记），
+# 不再参与文件命名：现在只产一种镜像，名字回到 TongNianOS-<board>-<date>-<subdev>.img。
 DISK="${DISK_BASENAME}.img"
 
 # RK3566-Generic (Powkiddy BSP) and RK3562 (Xifan NGP45H): GPT must expose
