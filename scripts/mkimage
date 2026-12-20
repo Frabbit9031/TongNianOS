@@ -96,10 +96,13 @@ if [ "${RK356X_RESOURCE_GPT}" = "1" ]; then
   parted -s "${DISK}" name 2 resource
   parted -s "${DISK}" -a min unit s mkpart "${DISTRO_BOOTLABEL}" fat32 ${SYSTEM_PART_START} ${SYSTEM_PART_END}
   parted -s "${DISK}" name 3 "${DISTRO_BOOTLABEL}"
-  # boot 分区标志与已实机验证的 RK3562 产线盘一致（boot + legacy_boot），
-  # 不使用 msftdata：U-Boot 按分区名查找，不依赖该标志位。
+  # boot 分区标志：msftdata 决定分区类型 GUID 为「Microsoft 基本数据」，
+  # Windows 才会给启动分区分配盘符（dtbselect / DtbselectWin64.exe 放在这里）；
+  # 若只设 boot(ESP) 则 Windows 隐藏该分区。legacy_boot 与产线盘属性一致，
+  # U-Boot 按分区名查找 boot，不依赖 ESP 标志。
   parted -s "${DISK}" set 3 boot on
   parted -s "${DISK}" set 3 legacy_boot on
+  parted -s "${DISK}" set 3 msftdata on
   parted -s "${DISK}" -a min unit s mkpart storage ext4 ${STORAGE_PART_START} ${STORAGE_PART_END}
   parted -s "${DISK}" name 4 storage
 elif [ "${DISK_LABEL}" = "gpt" ]; then
