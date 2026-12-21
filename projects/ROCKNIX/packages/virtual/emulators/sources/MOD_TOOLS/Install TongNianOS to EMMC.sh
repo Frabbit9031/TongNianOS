@@ -133,15 +133,43 @@ show_image "installing.png"
 echo "Source (TF Card): $SRC_DISK"
 echo "Destination (eMMC): $DST_DISK"
 
-# 2. 获取源盘 (TF卡) TongNianOS 分区的结束扇区
-P1_START_SECTOR=$(cat /sys/block/$(basename $SRC_DISK)/$(basename $SRC_DISK)p1/start)
-P1_SIZE_SECTORS=$(cat /sys/block/$(basename $SRC_DISK)/$(basename $SRC_DISK)p1/size)
+# 2. 定位源盘 (TF卡) 上真正存放系统的启动分区。
+#    旧镜像是 MBR（p1 = FAT32 启动分区）；新镜像是 GPT，布局为
+#    p1 uboot / p2 resource / p3 TONGNIANOS(FAT32) / p4 storage，
+#    因此不能再用固定的 p1，按当前 /flash 挂载点或分区名来找。
+SRC_PTTYPE=$(blkid -o value -s PTTYPE "$SRC_DISK" 2>/dev/null || echo "")
+SRC_BASE=$(basename "$SRC_DISK")
+echo "Source partition table: ${SRC_PTTYPE:-unknown}"
+
+if [ "$SRC_PTTYPE" = "gpt" ]; then
+    BOOT_SRC=$(awk '$2=="/flash"{print $1}' /proc/mounts)
+    case "$BOOT_SRC" in
+        "$SRC_DISK"p*) BOOT_PART_NUM="${BOOT_SRC##*p}" ;;
+        *) BOOT_PART_NUM=3 ;;
+    esac
+    DST_BOOT="${DST_DISK}p${BOOT_PART_NUM}"
+    DST_STORAGE=""
+else
+    BOOT_PART_NUM=1
+    DST_BOOT="${DST_DISK}p1"
+    DST_STORAGE="${DST_DISK}p2"
+fi
+
+[ -r /sys/block/${SRC_BASE}/${SRC_BASE}p${BOOT_PART_NUM}/start ] || {
+    echo "Error: cannot locate boot partition p${BOOT_PART_NUM} on $SRC_DISK."
+    exit 1
+}
+
+P1_START_SECTOR=$(cat /sys/block/${SRC_BASE}/${SRC_BASE}p${BOOT_PART_NUM}/start)
+P1_SIZE_SECTORS=$(cat /sys/block/${SRC_BASE}/${SRC_BASE}p${BOOT_PART_NUM}/size)
 P1_END=$((P1_START_SECTOR + P1_SIZE_SECTORS))
 
-echo "Partition 1 (TongNianOS) ends at sector $P1_END on source disk."
+echo "Boot partition p${BOOT_PART_NUM} ends at sector $P1_END on source disk."
 
 # 计算需要复制的总量 (包含 MB 为单位的大小)
-# 加上 1MB (2048个扇区) 作为安全余量
+# 加上 1MB (2048个扇区) 作为安全余量。
+# GPT 下这一段从 0 开始连续覆盖：GPT 头 + uboot + resource + TONGNIANOS，
+# 因此引导、充电动画资源和启动分区会一起被克隆过去。
 DD_COUNT=$(( (P1_END * 512 / 1048576) + 1 ))
 
 # 容量预检：eMMC 必须容纳 引导+FAT，并至少留出 1GB STORAGE（前端约 260MB + 工作余量）
@@ -179,14 +207,94 @@ set -e
 sleep 2
 
 echo "Step 2: Modifying UUIDs and Disk Signature to prevent conflicts..."
-# (1) 随机化 MBR Disk Identifier (4字节，位于 0x01B8/440 偏移处) 
-# 防止 TF 卡和 eMMC 的 MBR ID 完全一样导致 Linux 挂载冲突
-dd if=/dev/urandom of=$DST_DISK bs=1 seek=440 count=4 conv=notrunc
+if [ "$SRC_PTTYPE" = "gpt" ]; then
+    # GPT：随机化 GUID、删除克隆过来的 storage 表项、把备份 GPT 挪到 eMMC 末尾并重算 CRC。
+    # 原因：dd 只克隆了前段，备份表还指向 TF 卡容量，且各 GUID 与 TF 卡完全相同。
+    echo "Randomizing GPT IDs and relocating backup table..."
+    DST_SECTORS=$(blockdev --getsize64 "$DST_DISK")
+    DST_SECTORS=$(( DST_SECTORS / 512 ))
+    python3 - "$DST_DISK" "$DST_SECTORS" <<'PY'
+import os
+import struct
+import sys
+import uuid
+import zlib
+
+dev = sys.argv[1]
+total_sectors = int(sys.argv[2])
+SECTOR = 512
+
+
+def random_guid():
+    return uuid.uuid4().bytes_le
+
+
+with open(dev, "r+b") as fh:
+    fh.seek(SECTOR)
+    head = bytearray(fh.read(92))
+    if head[:8] != b"EFI PART":
+        sys.exit(0)
+    head_size = struct.unpack_from("<I", head, 12)[0]
+    first_usable = struct.unpack_from("<Q", head, 40)[0]
+    entry_lba = struct.unpack_from("<Q", head, 72)[0]
+    count = struct.unpack_from("<I", head, 80)[0]
+    size = struct.unpack_from("<I", head, 84)[0]
+
+    fh.seek(entry_lba * SECTOR)
+    table = bytearray(fh.read(count * size))
+    for index in range(count):
+        offset = index * size
+        if table[offset:offset + 16] == b"\x00" * 16:
+            continue
+        label = table[offset + 56:offset + 128].decode("utf-16-le", "ignore").rstrip("\x00")
+        if label == "storage":
+            # 克隆过来的 storage 仍是 TF 卡容量，直接删表项，稍后按 eMMC 重建
+            table[offset:offset + size] = b"\x00" * size
+            continue
+        table[offset + 16:offset + 32] = random_guid()
+
+    table_sectors = (count * size + SECTOR - 1) // SECTOR
+    backup_head_lba = total_sectors - 1
+    backup_table_lba = backup_head_lba - table_sectors
+    last_usable = backup_table_lba - 1
+    table_crc = zlib.crc32(bytes(table)) & 0xFFFFFFFF
+
+    fh.seek(entry_lba * SECTOR)
+    fh.write(table)
+    fh.seek(backup_table_lba * SECTOR)
+    fh.write(table)
+
+    head[56:72] = random_guid()
+    struct.pack_into("<Q", head, 32, backup_head_lba)
+    struct.pack_into("<Q", head, 48, last_usable)
+    struct.pack_into("<I", head, 88, table_crc)
+    head[16:20] = b"\x00" * 4
+    struct.pack_into("<I", head, 16, zlib.crc32(bytes(head[:head_size])) & 0xFFFFFFFF)
+    fh.seek(SECTOR)
+    fh.write(head)
+
+    bhead = bytearray(head)
+    struct.pack_into("<Q", bhead, 24, backup_head_lba)
+    struct.pack_into("<Q", bhead, 32, 1)
+    struct.pack_into("<Q", bhead, 72, backup_table_lba)
+    bhead[16:20] = b"\x00" * 4
+    struct.pack_into("<I", bhead, 16, zlib.crc32(bytes(bhead[:head_size])) & 0xFFFFFFFF)
+    fh.seek(backup_head_lba * SECTOR)
+    fh.write(bhead)
+
+    fh.flush()
+    os.fsync(fh.fileno())
+PY
+else
+    # (1) 随机化 MBR Disk Identifier (4字节，位于 0x01B8/440 偏移处)
+    # 防止 TF 卡和 eMMC 的 MBR ID 完全一样导致 Linux 挂载冲突
+    dd if=/dev/urandom of=$DST_DISK bs=1 seek=440 count=4 conv=notrunc
+fi
 
 # (2) 随机化 eMMC 上的 TongNianOS 分区 (FAT32) 的 UUID / Volume ID
-echo "Generating new UUID for ${DST_DISK}p1..."
+echo "Generating new UUID for ${DST_BOOT}..."
 set +e
-fatlabel -r -i ${DST_DISK}p1
+fatlabel -r -i "${DST_BOOT}"
 FATLABEL_RET=$?
 set -e
 
@@ -196,34 +304,49 @@ else
     # 兼容性 Fallback：如果 fatlabel -r 失败，生成随机 32位 Hex 序列号写入
     NEW_UUID=$(head -c 4 /dev/urandom | hexdump -e '1/4 "%08X"')
     echo "Using manual fallback UUID: $NEW_UUID"
-    fatlabel -i ${DST_DISK}p1 $NEW_UUID
+    fatlabel -i "${DST_BOOT}" $NEW_UUID
 fi
 
 echo "Step 3: Creating and formatting new STORAGE partition..."
-# 删除在克隆过程中带过来的指向原 TF 卡容量大小的无用第 2 分区 (以及可能的 3、4 分区)
-# 直接用 dd 覆盖 MBR 中的分区表记录，避免 parted 报错 "outside the disk"
-dd if=/dev/zero of=$DST_DISK bs=1 seek=462 count=48 conv=notrunc
-set +e
-partprobe $DST_DISK || true
-set -e
-sleep 1
-
-# 创建新的第 2 分区 (STORAGE)，占满 eMMC 剩余所有空间
-# 起始扇区紧接在 P1 的末尾 (由于 P1_END = START + SIZE，这里直接作为下一个分区的起始)
 NEW_START=${P1_END}
-parted -s $DST_DISK mkpart primary ext4 ${NEW_START}s 100%
-sync
-sleep 2
+if [ "$SRC_PTTYPE" = "gpt" ]; then
+    # storage 表项已在上一步删除，这里按 eMMC 实际容量重建一个占满剩余空间的分区。
+    set +e
+    partprobe "$DST_DISK" || true
+    set -e
+    parted -s "$DST_DISK" mkpart storage ext4 ${NEW_START}s 100%
+    set +e
+    partprobe "$DST_DISK" || true
+    set -e
+    sleep 2
+    DST_STORAGE_NUM=$(parted -m -s "$DST_DISK" unit s print | awk -F: '$6=="storage"{print $1}')
+    [ -n "$DST_STORAGE_NUM" ] || { echo "Error: failed to create STORAGE partition."; exit 1; }
+    DST_STORAGE="${DST_DISK}p${DST_STORAGE_NUM}"
+else
+    # 删除在克隆过程中带过来的指向原 TF 卡容量大小的无用第 2 分区 (以及可能的 3、4 分区)
+    # 直接用 dd 覆盖 MBR 中的分区表记录，避免 parted 报错 "outside the disk"
+    dd if=/dev/zero of=$DST_DISK bs=1 seek=462 count=48 conv=notrunc
+    set +e
+    partprobe $DST_DISK || true
+    set -e
+    sleep 1
+
+    # 创建新的第 2 分区 (STORAGE)，占满 eMMC 剩余所有空间
+    # 起始扇区紧接在启动分区末尾
+    parted -s $DST_DISK mkpart primary ext4 ${NEW_START}s 100%
+    sync
+    sleep 2
+fi
 
 # 格式化新的 STORAGE 分区。mkfs.ext4 默认会自动生成全新的、完全不同的 UUID
-echo "Formatting ${DST_DISK}p2 as EXT4..."
-mkfs.ext4 -F -L STORAGE ${DST_DISK}p2
+echo "Formatting ${DST_STORAGE} as EXT4..."
+mkfs.ext4 -F -L STORAGE "${DST_STORAGE}"
 
 echo "Step 3.5: Deploying frontend and configs to new STORAGE..."
 # 空 STORAGE 没有前端和配置，eMMC 启动会回退 ES。
 # 从当前 SD 的 /storage 选择性复制：保留前端、配置、主题，排除游戏、缓存和旧机器状态。
 mkdir -p /tmp/emmc_storage
-mount ${DST_DISK}p2 /tmp/emmc_storage
+mount "${DST_STORAGE}" /tmp/emmc_storage
 
 # 卡2（外置游戏卡）会被自动挂到 /storage/games-external 并可能 bind 成 /storage/roms，
 # 必须一起排除，否则会把卡2整盘游戏复制进 eMMC，空间不足时安装会中断。
@@ -265,7 +388,7 @@ rmdir /tmp/emmc_storage
 echo "Step 4: Updating extlinux.conf with new UUIDs (if hardcoded)..."
 mkdir -p /tmp/emmc_boot
 set +e
-mount ${DST_DISK}p1 /tmp/emmc_boot
+mount "${DST_BOOT}" /tmp/emmc_boot
 MOUNT_RET=$?
 set -e
 
@@ -273,8 +396,8 @@ if [ $MOUNT_RET -eq 0 ]; then
     # 产线标记只用于 SD 卡触发，eMMC 上必须清除，避免 eMMC 启动再次安装
     rm -f /tmp/emmc_boot/AUTOINSTALL_TO_EMMC
 
-    NEW_BOOT_UUID=$(blkid -s UUID -o value ${DST_DISK}p1 || echo "")
-    NEW_DISK_UUID=$(blkid -s UUID -o value ${DST_DISK}p2 || echo "")
+    NEW_BOOT_UUID=$(blkid -s UUID -o value "${DST_BOOT}" || echo "")
+    NEW_DISK_UUID=$(blkid -s UUID -o value "${DST_STORAGE}" || echo "")
 
     if [ -f /tmp/emmc_boot/extlinux/extlinux.conf ]; then
         if [ -n "$NEW_BOOT_UUID" ]; then
